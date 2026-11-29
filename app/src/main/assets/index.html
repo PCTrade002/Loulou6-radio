@@ -136,10 +136,11 @@ label{display:flex;flex-direction:column;gap:6px;font-size:13px;color:#c5d2de}
 {
 const NATIVE = window.AndroidRadio || null;
 const DEF = [
-  {n:"Plum'FM", g:'Associative · Morbihan', t:'PLUM', c:'#7b2d8e', u:'http://stream.radios.bzh/listen/plumfm/radio.mp3', alt:'http://plumfm.online.radiobreizh.bzh/live.mp3'},
+  {n:'NTI', g:'Mix & Dance · Nantes 93.4', t:'NTI', c:'#1565c0', u:'http://streaming.radionti.com/nti-128.mp3', alt:'https://proxy.webradio.tools/streaming.radionti.com:80/nti-128.mp3'},
   {n:'Radio Meuh', g:'Électro, groove', t:'MEUH', c:'#e0a100', u:'http://radiomeuh.ice.infomaniak.ch/radiomeuh-128.mp3', alt:'https://radiomeuh2.ice.infomaniak.ch/radiomeuh2-128.mp3'},
   {n:'OÜI FM Alternatif', g:'Rock alternatif, métal', t:'OUI', c:'#c62828', u:'http://ouifm2.ice.infomaniak.ch/ouifm2.mp3', alt:'http://alternatif.stream.ouifm.fr/ouifm2.mp3'},
-  {n:'BOM Psytrance', g:'Psytrance · 1.FM', t:'PSY', c:'#00897b', u:'https://strm112.1.fm/psytrance_mobile_mp3', alt:'http://strm112.1.fm/psytrance_mobile_mp3'}
+  {n:'BOM Psytrance', g:'Psytrance · 1.FM', t:'PSY', c:'#00897b', u:'https://strm112.1.fm/psytrance_mobile_mp3', alt:'http://strm112.1.fm/psytrance_mobile_mp3'},
+  {n:'FIP Reggae', g:'Reggae, dub, dancehall', t:'FIP', c:'#2e7d32', u:'https://icecast.radiofrance.fr/fipreggae-midfi.mp3', alt:'https://icecast.radiofrance.fr/fipreggae-hifi.aac'}
 ];
 const COLORS = ['#ff7a3d','#7b2d8e','#e0a100','#0f7c8c','#e2462f','#1565c0','#2e7d32','#d81b60'];
 const OFF = {n:'Radio coupée', g:'Silence', t:'OFF', c:'#3a4450', u:''};
@@ -148,7 +149,7 @@ const esc = s => String(s).replace(/[&<>"']/g, ch => ({'&':'&amp;','<':'&lt;','>
 const get = (k, d) => { try { const v = localStorage.getItem(k); return v === null ? d : JSON.parse(v); } catch (e) { return d; } };
 const put = (k, v) => { try { localStorage.setItem(k, JSON.stringify(v)); } catch (e) {} };
 
-let st = get('rw-stations2', null);
+let st = get('rw-stations3', null);
 if (!Array.isArray(st) || !st.length) st = DEF.map(x => ({...x}));
 let cur = 0, hi = 0, state = 'idle', title = '', lastOn = get('rw-last', 1), vol = get('rw-vol', 0.8);
 const list = () => [OFF, ...st];
@@ -337,7 +338,7 @@ $('list').addEventListener('click', e => {
   else {
     if (i + 1 === cur) { stopP(); cur = 0; hi = 0; }
     else if (i + 1 < cur) { cur--; hi = cur; }
-    st.splice(i, 1); put('rw-stations2', st); renderList(); fillForm(-1); draw();
+    st.splice(i, 1); put('rw-stations3', st); renderList(); fillForm(-1); draw();
   }
 });
 $('form').addEventListener('submit', e => {
@@ -348,10 +349,10 @@ $('form').addEventListener('submit', e => {
     const was = st[editing]; if (was.u === s.u && was.alt) s.alt = was.alt; st[editing] = s;
     if (editing + 1 === cur && was.u !== s.u) { state = 'idle'; cur = 0; tune(editing + 1); }
   } else st.push(s);
-  put('rw-stations2', st); renderList(); fillForm(-1); draw();
+  put('rw-stations3', st); renderList(); fillForm(-1); draw();
 });
 $('reset').addEventListener('click', () => {
-  stopP(); cur = 0; hi = 0; st = DEF.map(x => ({...x})); put('rw-stations2', st); renderList(); fillForm(-1); draw();
+  stopP(); cur = 0; hi = 0; st = DEF.map(x => ({...x})); put('rw-stations3', st); renderList(); fillForm(-1); draw();
 });
 
 setVol(vol);
