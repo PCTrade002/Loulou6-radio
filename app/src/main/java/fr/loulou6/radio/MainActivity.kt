@@ -183,6 +183,15 @@ class MainActivity : ComponentActivity() {
         @JavascriptInterface
         fun sleepLeft(): Double = (RadioService.instance?.sleepLeft() ?: 0L).toDouble()
 
+        /** Numéro de version de l'APK (versionName), ex. « 1.0.7 ». */
+        @Suppress("DEPRECATION")
+        @JavascriptInterface
+        fun appVersion(): String = try {
+            packageManager.getPackageInfo(packageName, 0).versionName ?: ""
+        } catch (e: Exception) {
+            ""
+        }
+
         /** Petite vibration à chaque cran de la roue. */
         @JavascriptInterface
         fun tick() {
