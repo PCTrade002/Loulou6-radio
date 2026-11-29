@@ -1,0 +1,354 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+<title>Loulou6 Radio</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Anton&family=Inter:wght@400;500;600;700&display=swap">
+<style>
+/* VOICE  : soirée d'été en ville, façon radio de jeu vidéo
+   IDEA   : la roue des radios qu'on tourne au volant
+   PICTURE: skyline au coucher de soleil derrière une roue sombre
+   COLOUR : nuit #0d1b2a, coucher de soleil, accent orange #ff7a3d
+   LAYOUT : en-tête, roue au centre, lecteur en bas */
+:root{--o:#ff7a3d;--ink:#fff;--soft:#c9cfd8;--peach:#ffd9b8}
+*{box-sizing:border-box;min-width:0;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;height:100%;overflow:hidden;background:#0d1b2a;color:var(--ink);font:16px/1.4 Inter,system-ui,sans-serif;-webkit-user-select:none;user-select:none}
+.scene{position:fixed;inset:0;transition:filter .25s}
+.scene svg{width:100%;height:100%;display:block}
+.tuning .scene{filter:blur(4px) brightness(.65) saturate(.6)}
+.app{position:relative;height:100%;display:flex;flex-direction:column}
+header{display:flex;align-items:center;justify-content:space-between;padding:12px 16px 0}
+.logo{font-family:Anton,Impact,sans-serif;font-size:22px;letter-spacing:.3px}
+.icon{width:44px;height:44px;border-radius:22px;border:0;background:rgba(0,0,0,.38);color:#fff;display:grid;place-items:center;cursor:pointer}
+.stage{flex:1;display:grid;place-items:center;min-height:0;padding:8px 0}
+.wheel{position:relative;width:min(92vw,50vh);aspect-ratio:1;touch-action:none}
+.wheel svg{position:absolute;inset:0;width:100%;height:100%;overflow:visible}
+.center{position:absolute;inset:31%;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;pointer-events:none}
+.cname{font-family:Anton,Impact,sans-serif;font-size:clamp(17px,5.6vw,26px);line-height:1.05;text-wrap:balance}
+.cgenre{font-size:12px;color:var(--peach);margin-top:4px}
+.cstat{font-size:11px;font-weight:700;color:#ff9b6a;margin-top:6px}
+.card{margin:0 14px 14px;padding:14px 16px;border-radius:22px;background:rgba(10,12,18,.8);display:flex;flex-direction:column;gap:10px}
+.now{font-size:12px;font-weight:600;color:#ff9b6a;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.row{display:flex;align-items:center;gap:12px}
+.badge{flex:none;width:56px;height:56px;border-radius:50%;display:grid;place-items:center;font-family:Anton,Impact,sans-serif;font-size:15px;border:2px solid rgba(255,255,255,.5)}
+.song{font-weight:700;font-size:17px;line-height:1.25;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.artist{font-size:14px;color:var(--soft);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.grow{flex:1}
+.play{flex:none;width:54px;height:54px;border-radius:27px;border:0;background:var(--o);color:#1a0e08;display:grid;place-items:center;cursor:pointer}
+.vol{display:flex;flex-direction:row;align-items:center;gap:10px;color:var(--soft)}
+input[type=range]{flex:1;height:36px;accent-color:var(--o)}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
+/* Mes stations */
+.panel{position:fixed;inset:0;background:#0d1b2a;overflow-y:auto;padding:12px 16px 24px;display:none}
+.panel.open{display:block}
+.ph{display:flex;align-items:center;gap:12px;margin-bottom:14px}
+h1{margin:0;font-family:Anton,Impact,sans-serif;font-weight:400;font-size:28px}
+.list{display:flex;flex-direction:column;gap:2px;border-radius:16px;overflow:hidden;margin-bottom:16px}
+.it{display:flex;align-items:center;gap:12px;padding:10px 8px 10px 14px;background:#16283a}
+.it .badge{width:42px;height:42px;font-size:12px}
+.it .n{font-weight:600}
+.it .g{font-size:13px;color:#9fb1c2;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.it .warn{color:#ffb38a}
+.ib{width:44px;height:44px;border:0;background:transparent;color:#c5d2de;display:grid;place-items:center;cursor:pointer;flex:none}
+.ib.del{color:#ff9b7a}
+form{display:flex;flex-direction:column;gap:11px;padding:16px;border-radius:18px;background:#13263a}
+.ft{font-weight:700;font-size:17px}
+label{display:flex;flex-direction:column;gap:6px;font-size:13px;color:#c5d2de}
+.in{height:48px;border-radius:12px;border:1px solid #2d4660;background:#0d1b2a;color:#fff;padding:0 14px;font:inherit;font-size:16px;-webkit-user-select:text;user-select:text}
+.in:focus{outline:2px solid var(--o);outline-offset:1px}
+.sw{display:flex;gap:10px;flex-wrap:wrap}
+.sw button{width:44px;height:44px;border-radius:22px;border:3px solid transparent;cursor:pointer}
+.sw button[aria-pressed=true]{border-color:#fff}
+.btns{display:flex;gap:10px;margin-top:4px}
+.b{flex:1;height:48px;border-radius:24px;font:inherit;font-weight:700;cursor:pointer}
+.b1{border:0;background:var(--o);color:#1a0e08}
+.b2{border:1px solid #2d4660;background:transparent;color:#fff}
+.hint{font-size:12px;color:#8d9fb1;margin:2px 0 0}
+.reset{display:block;margin:18px auto 0;border:0;background:transparent;color:#9fb1c2;font:inherit;font-size:14px;text-decoration:underline;min-height:44px;cursor:pointer}
+@media (prefers-reduced-motion:reduce){.scene{transition:none}}
+</style>
+</head>
+<body>
+<div class="scene" aria-hidden="true">
+<svg viewBox="0 0 390 844" preserveAspectRatio="xMidYMax slice">
+<defs><linearGradient id="sky" x1="0" y1="0" x2="0" y2="1">
+<stop offset="0" stop-color="#0d1b2a"/><stop offset=".38" stop-color="#1f3a52"/><stop offset=".72" stop-color="#c4573a"/><stop offset=".86" stop-color="#f29a4a"/><stop offset="1" stop-color="#2a1a24"/></linearGradient></defs>
+<rect width="390" height="844" fill="url(#sky)"/>
+<circle cx="280" cy="640" r="70" fill="#ffc36b" opacity=".85"/>
+<g fill="#160f18">
+<rect x="0" y="650" width="34" height="194"/><rect x="30" y="600" width="26" height="244"/><rect x="52" y="668" width="40" height="176"/>
+<rect x="90" y="560" width="22" height="284"/><rect x="108" y="620" width="36" height="224"/><rect x="140" y="680" width="44" height="164"/>
+<rect x="182" y="590" width="18" height="254"/><rect x="198" y="640" width="30" height="204"/><rect x="226" y="700" width="50" height="144"/>
+<rect x="300" y="672" width="28" height="172"/><rect x="326" y="610" width="20" height="234"/><rect x="344" y="690" width="46" height="154"/>
+<path d="M258 844 L262 690 L266 844 Z"/>
+<path d="M262 692 q-30 -6 -44 14 q22 -18 44 -10 q-22 2 -36 26 q20 -22 36 -14 q4 -12 26 -16 q-16 -4 -26 0 q16 -14 40 -6 q-20 -12 -40 6"/>
+</g>
+</svg>
+</div>
+
+<main class="app">
+<header>
+<div class="logo">LOULOU6 RADIO</div>
+<button class="icon" id="openSt" aria-label="Mes stations">
+<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 6h16M4 12h16M4 18h10"/></svg>
+</button>
+</header>
+
+<div class="stage">
+<div class="wheel" id="wheel" role="listbox" aria-label="Roue des radios" tabindex="0">
+<svg id="wsvg" viewBox="0 0 350 350"></svg>
+<div class="center"><div class="cname" id="cname">Radio coupée</div><div class="cgenre" id="cgenre"></div><div class="cstat" id="cstat"></div></div>
+</div>
+</div>
+
+<section class="card" aria-live="polite">
+<div class="now" id="now">Glisse le doigt sur la roue</div>
+<div class="row">
+<div class="badge" id="pbadge">OFF</div>
+<div class="grow"><div class="song" id="song">Radio coupée</div><div class="artist" id="artist">Choisis une station</div></div>
+<button class="play" id="play" aria-label="Lecture / arrêt"></button>
+</div>
+<label class="vol"><svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 9v6h4l5 4V5L8 9z"/></svg><span class="sr">Volume</span><input type="range" id="vol" min="0" max="100" value="80"></label>
+</section>
+</main>
+
+<section class="panel" id="panel" aria-label="Mes stations">
+<div class="ph">
+<button class="icon" id="closeSt" aria-label="Retour"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M15 5l-7 7 7 7"/></svg></button>
+<h1>Mes stations</h1>
+</div>
+<div class="list" id="list"></div>
+<form id="form" novalidate>
+<div class="ft" id="ftitle">Nouvelle station</div>
+<label>Nom<input class="in" id="fn" maxlength="40" required></label>
+<label>Style (facultatif)<input class="in" id="fg" maxlength="40"></label>
+<label>Sigle sur la roue (4 lettres max)<input class="in" id="ft" maxlength="4"></label>
+<label>Adresse du flux (mp3, aac, m3u8)<input class="in" id="fu" type="url" inputmode="url" placeholder="https://…/stream.mp3"></label>
+<div class="hint">Sur le site de la radio : appui long sur le bouton du lecteur ou le lien « écouter » → copier l'adresse du lien.</div>
+<div><div style="font-size:13px;color:#c5d2de;margin-bottom:8px">Couleur</div><div class="sw" id="sw"></div></div>
+<div class="btns"><button type="button" class="b b2" id="fcancel">Annuler</button><button type="submit" class="b b1">Enregistrer</button></div>
+</form>
+<button class="reset" id="reset">Remettre les 4 stations d'origine</button>
+</section>
+
+<script>
+{
+const NATIVE = window.AndroidRadio || null;
+const DEF = [
+  {n:"Plum'FM", g:'Associative · Morbihan', t:'PLUM', c:'#7b2d8e', u:'http://stream.radios.bzh/listen/plumfm/radio.mp3'},
+  {n:'Radio Meuh', g:'Électro, groove', t:'MEUH', c:'#e0a100', u:'http://radiomeuh.ice.infomaniak.ch/radiomeuh-128.mp3'},
+  {n:'RKS', g:"L'esprit grenoblois", t:'RKS', c:'#0f7c8c', u:''},
+  {n:'Radio Sainte-Baume', g:'Pop, hits · Provence', t:'RSB', c:'#e2462f', u:''}
+];
+const COLORS = ['#ff7a3d','#7b2d8e','#e0a100','#0f7c8c','#e2462f','#1565c0','#2e7d32','#d81b60'];
+const OFF = {n:'Radio coupée', g:'Silence', t:'OFF', c:'#3a4450', u:''};
+const $ = id => document.getElementById(id);
+const esc = s => String(s).replace(/[&<>"']/g, ch => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[ch]));
+const get = (k, d) => { try { const v = localStorage.getItem(k); return v === null ? d : JSON.parse(v); } catch (e) { return d; } };
+const put = (k, v) => { try { localStorage.setItem(k, JSON.stringify(v)); } catch (e) {} };
+
+let st = get('rw-stations', null);
+if (!Array.isArray(st) || !st.length) st = DEF.map(x => ({...x}));
+let cur = 0, hi = 0, state = 'idle', title = '', lastOn = get('rw-last', 1), vol = get('rw-vol', 0.8);
+const list = () => [OFF, ...st];
+
+/* ---------- lecture ---------- */
+const au = new Audio();
+au.addEventListener('playing', () => setState('playing'));
+au.addEventListener('waiting', () => setState('buffering'));
+au.addEventListener('error', () => { if (au.getAttribute('src')) setState('error'); });
+function setVol(v) { vol = v; put('rw-vol', v); if (NATIVE) NATIVE.setVolume(v); else au.volume = v; }
+function playP(s) {
+  state = 'buffering';
+  if (NATIVE) NATIVE.play(s.u, s.n, s.g || '');
+  else { au.src = s.u; au.play().catch(() => setState('error')); }
+}
+function stopP() {
+  if (NATIVE) NATIVE.stop();
+  else { au.pause(); au.removeAttribute('src'); au.load(); }
+  state = 'idle';
+}
+function setState(s) { if (cur === 0 || state === 'nourl') return; state = s; draw(); }
+window.onNativeState = s => setState(s);
+window.onNativeTitle = t => { title = t || ''; info(); };
+
+/* ---------- grésillement entre deux stations ---------- */
+let ac = null;
+function ensureAudio() {
+  if (!ac) { try { ac = new (window.AudioContext || window.webkitAudioContext)(); } catch (e) {} }
+  if (ac && ac.state === 'suspended') ac.resume();
+}
+function noise() {
+  if (!ac) return;
+  const len = Math.floor(ac.sampleRate * .45), b = ac.createBuffer(1, len, ac.sampleRate), d = b.getChannelData(0);
+  for (let i = 0; i < len; i++) d[i] = Math.random() * 2 - 1;
+  const src = ac.createBufferSource(); src.buffer = b;
+  const f = ac.createBiquadFilter(); f.type = 'bandpass'; f.frequency.value = 2200; f.Q.value = .6;
+  const g = ac.createGain(), t = ac.currentTime;
+  g.gain.setValueAtTime(.0001, t);
+  g.gain.exponentialRampToValueAtTime(.03 + .17 * vol, t + .03);
+  g.gain.exponentialRampToValueAtTime(.0001, t + .45);
+  src.connect(f); f.connect(g); g.connect(ac.destination); src.start();
+}
+function tick() { try { if (NATIVE) NATIVE.tick(); else if (navigator.vibrate) navigator.vibrate(12); } catch (e) {} }
+
+/* ---------- roue ---------- */
+const svg = $('wsvg'), C = 175, R = 128;
+const pos = (i, N) => { const a = -Math.PI / 2 + i * 2 * Math.PI / N; return [C + R * Math.cos(a), C + R * Math.sin(a)]; };
+function draw() {
+  const L = list(), N = L.length, bs = Math.min(40, Math.PI * R / N * .74);
+  let h = `<circle cx="175" cy="175" r="173" fill="rgba(8,10,16,.6)" stroke="rgba(255,255,255,.14)" stroke-width="2"/>`;
+  for (let i = 0; i < N; i++) h += `<line x1="175" y1="4" x2="175" y2="18" stroke="rgba(255,255,255,.5)" stroke-width="2" transform="rotate(${((i + .5) * 360 / N).toFixed(2)} 175 175)"/>`;
+  h += `<circle cx="175" cy="175" r="${(R - bs - 12).toFixed(1)}" fill="rgba(8,10,16,.86)" stroke="rgba(255,255,255,.1)"/>`;
+  L.forEach((s, i) => {
+    const [x, y] = pos(i, N), on = i === hi, r = on ? bs * 1.18 : bs, fs = r * (s.t.length > 3 ? .42 : .52);
+    h += `<g transform="translate(${x.toFixed(1)} ${y.toFixed(1)})" opacity="${on || i === cur ? 1 : .8}">`
+      + (on ? `<circle r="${(r + 6).toFixed(1)}" fill="rgba(255,122,61,.28)" stroke="#ff7a3d" stroke-width="3"/>` : '')
+      + `<circle r="${r.toFixed(1)}" fill="${esc(s.c)}" stroke="rgba(255,255,255,.55)" stroke-width="2"/>`
+      + `<text text-anchor="middle" dominant-baseline="central" font-family="Anton,Impact,sans-serif" font-size="${fs.toFixed(1)}" fill="#fff">${esc(s.t)}</text>`
+      + (i === cur && i && state === 'playing' ? `<circle cx="${(r * .72).toFixed(1)}" cy="${(-r * .72).toFixed(1)}" r="5" fill="#ff7a3d" stroke="#0d1b2a" stroke-width="2"/>` : '')
+      + `</g>`;
+  });
+  svg.innerHTML = h;
+  info();
+}
+const STATUS = {idle:'Arrêtée', buffering:'Connexion…', playing:'● EN DIRECT', error:'Flux indisponible', nourl:'Flux à renseigner'};
+function info() {
+  const L = list(), s = L[hi] || OFF, p = L[cur] || OFF;
+  $('cname').textContent = s.n;
+  $('cgenre').textContent = hi ? s.g || '' : '';
+  $('cstat').textContent = hi !== cur ? 'Relâche pour écouter' : (cur ? STATUS[state] || '' : '');
+  const b = $('pbadge'); b.textContent = p.t; b.style.background = p.c;
+  let song, artist;
+  if (!cur) { song = 'Radio coupée'; artist = 'Glisse le doigt sur la roue pour choisir'; $('now').textContent = 'Radio coupée'; }
+  else {
+    $('now').textContent = 'En ce moment sur ' + p.n;
+    if (state === 'nourl') { song = 'Flux à renseigner'; artist = 'Ajoute son adresse dans Mes stations'; }
+    else if (state === 'error') { song = 'Flux indisponible'; artist = "Vérifie l'adresse dans Mes stations"; }
+    else if (title) {
+      const k = title.indexOf(' - ');
+      if (k > 0) { artist = title.slice(0, k); song = title.slice(k + 3); } else { song = title; artist = p.n; }
+    } else { song = state === 'playing' ? 'Titre non communiqué' : STATUS[state] || ''; artist = p.n; }
+  }
+  $('song').textContent = song; $('artist').textContent = artist;
+  const playing = cur && (state === 'playing' || state === 'buffering');
+  $('play').innerHTML = playing
+    ? '<svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor"><rect x="6" y="5" width="4" height="14"/><rect x="14" y="5" width="4" height="14"/></svg>'
+    : '<svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor"><path d="M7 4l13 8-13 8z"/></svg>';
+}
+function tune(i) {
+  const L = list();
+  hi = i;
+  if (i === cur && (state === 'playing' || state === 'buffering')) { draw(); return; }
+  if (i !== cur) noise();
+  cur = i; title = '';
+  if (i === 0) stopP();
+  else {
+    lastOn = i; put('rw-last', i);
+    const s = L[i];
+    if (!s.u) { if (state !== 'idle') stopP(); state = 'nourl'; }
+    else playP(s);
+  }
+  draw();
+}
+function toggle() {
+  ensureAudio();
+  if (cur && (state === 'playing' || state === 'buffering')) { stopP(); title = ''; draw(); return; }
+  const n = list().length;
+  tune(cur || (lastOn > 0 && lastOn < n ? lastOn : 1));
+}
+const wheel = $('wheel');
+let drag = false, centerTap = false;
+function idxAt(e) {
+  const b = wheel.getBoundingClientRect(), x = e.clientX - b.left - b.width / 2, y = e.clientY - b.top - b.height / 2;
+  if (Math.hypot(x, y) < b.width * .2) return -1;
+  let a = Math.atan2(y, x) + Math.PI / 2; if (a < 0) a += 2 * Math.PI;
+  const N = list().length; return Math.round(a / (2 * Math.PI / N)) % N;
+}
+function setHi(i) { if (i === hi) return; hi = i; tick(); draw(); }
+wheel.addEventListener('pointerdown', e => {
+  ensureAudio();
+  const i = idxAt(e);
+  if (i < 0) { centerTap = true; return; }
+  drag = true; try { wheel.setPointerCapture(e.pointerId); } catch (er) {}
+  document.body.classList.add('tuning'); setHi(i);
+});
+wheel.addEventListener('pointermove', e => { if (!drag) return; const i = idxAt(e); if (i >= 0) setHi(i); });
+const end = () => {
+  if (drag) { drag = false; document.body.classList.remove('tuning'); tune(hi); }
+  else if (centerTap) toggle();
+  centerTap = false;
+};
+wheel.addEventListener('pointerup', end);
+wheel.addEventListener('pointercancel', () => { centerTap = false; if (drag) end(); });
+wheel.addEventListener('keydown', e => {
+  const N = list().length;
+  if (e.key === 'ArrowRight' || e.key === 'ArrowDown') { setHi((hi + 1) % N); e.preventDefault(); }
+  else if (e.key === 'ArrowLeft' || e.key === 'ArrowUp') { setHi((hi - 1 + N) % N); e.preventDefault(); }
+  else if (e.key === 'Enter' || e.key === ' ') { ensureAudio(); tune(hi); e.preventDefault(); }
+});
+$('play').addEventListener('click', toggle);
+$('vol').value = Math.round(vol * 100);
+$('vol').addEventListener('input', e => setVol(e.target.value / 100));
+
+/* ---------- Mes stations ---------- */
+let editing = -1, color = COLORS[0];
+const panel = $('panel');
+const sigle = n => (n.replace(/^radio\s+/i, '').replace(/[^0-9a-z]/gi, '').slice(0, 4) || 'FM').toUpperCase();
+function renderList() {
+  $('list').innerHTML = st.map((s, i) => `<div class="it">
+<div class="badge" style="background:${esc(s.c)}">${esc(s.t)}</div>
+<div class="grow"><div class="n">${esc(s.n)}</div><div class="g${s.u ? '' : ' warn'}">${s.u ? esc(s.g || s.u) : 'Flux à renseigner'}</div></div>
+<button class="ib" data-act="edit" data-i="${i}" aria-label="Modifier ${esc(s.n)}"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 20h4L19 9l-4-4L4 16z"/></svg></button>
+<button class="ib del" data-act="del" data-i="${i}" aria-label="Supprimer ${esc(s.n)}"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M5 7h14M10 11v6M14 11v6M7 7l1 12h8l1-12M9 7V4h6v3"/></svg></button>
+</div>`).join('');
+}
+function renderSw() {
+  $('sw').innerHTML = COLORS.map(c => `<button type="button" data-c="${c}" aria-label="Couleur ${c}" aria-pressed="${c === color}" style="background:${c}"></button>`).join('');
+}
+function fillForm(i) {
+  editing = i;
+  const s = i >= 0 ? st[i] : {n:'', g:'', t:'', u:'', c:COLORS[st.length % COLORS.length]};
+  $('ftitle').textContent = i >= 0 ? 'Modifier ' + s.n : 'Nouvelle station';
+  $('fn').value = s.n; $('fg').value = s.g || ''; $('ft').value = s.t; $('fu').value = s.u;
+  color = s.c; renderSw();
+}
+function openPanel() { renderList(); fillForm(-1); panel.classList.add('open'); }
+function closePanel() { panel.classList.remove('open'); }
+window.onBack = () => { if (panel.classList.contains('open')) { closePanel(); return true; } return false; };
+$('openSt').addEventListener('click', openPanel);
+$('closeSt').addEventListener('click', closePanel);
+$('sw').addEventListener('click', e => { const b = e.target.closest('button'); if (!b) return; color = b.dataset.c; renderSw(); });
+$('fn').addEventListener('input', () => { if (editing < 0) $('ft').value = sigle($('fn').value); });
+$('fcancel').addEventListener('click', () => fillForm(-1));
+$('list').addEventListener('click', e => {
+  const b = e.target.closest('button'); if (!b) return;
+  const i = +b.dataset.i;
+  if (b.dataset.act === 'edit') { fillForm(i); $('fn').focus(); }
+  else {
+    if (i + 1 === cur) { stopP(); cur = 0; hi = 0; }
+    else if (i + 1 < cur) { cur--; hi = cur; }
+    st.splice(i, 1); put('rw-stations', st); renderList(); fillForm(-1); draw();
+  }
+});
+$('form').addEventListener('submit', e => {
+  e.preventDefault();
+  const n = $('fn').value.trim(); if (!n) { $('fn').focus(); return; }
+  const s = {n, g:$('fg').value.trim(), t:($('ft').value.trim() || sigle(n)).toUpperCase().slice(0, 4), u:$('fu').value.trim(), c:color};
+  if (editing >= 0) {
+    const was = st[editing]; st[editing] = s;
+    if (editing + 1 === cur && was.u !== s.u) { state = 'idle'; cur = 0; tune(editing + 1); }
+  } else st.push(s);
+  put('rw-stations', st); renderList(); fillForm(-1); draw();
+});
+$('reset').addEventListener('click', () => {
+  stopP(); cur = 0; hi = 0; st = DEF.map(x => ({...x})); put('rw-stations', st); renderList(); fillForm(-1); draw();
+});
+
+setVol(vol);
+draw();
+}
+</script>
+</body>
+</html>

@@ -1,0 +1,196 @@
+package fr.loulou6.radio
+
+import android.Manifest
+import android.annotation.SuppressLint
+import android.content.ComponentName
+import android.content.pm.PackageManager
+import android.graphics.Color
+import android.os.Build
+import android.os.Bundle
+import android.os.VibrationEffect
+import android.os.Vibrator
+import android.os.VibratorManager
+import android.view.ViewGroup
+import android.webkit.JavascriptInterface
+import android.webkit.WebView
+import android.widget.FrameLayout
+import androidx.activity.ComponentActivity
+import androidx.activity.OnBackPressedCallback
+import androidx.core.content.ContextCompat
+import androidx.core.view.ViewCompat
+import androidx.core.view.WindowInsetsCompat
+import androidx.media3.common.MediaItem
+import androidx.media3.common.MediaMetadata
+import androidx.media3.common.PlaybackException
+import androidx.media3.common.Player
+import androidx.media3.session.MediaController
+import androidx.media3.session.SessionToken
+import com.google.common.util.concurrent.ListenableFuture
+import org.json.JSONObject
+
+/**
+ * L'interface (roue, liste des stations) est une page HTML dans assets/.
+ * Le son passe par RadioService (ExoPlayer), piloté via un MediaController.
+ */
+class MainActivity : ComponentActivity() {
+
+    private lateinit var web: WebView
+    private lateinit var future: ListenableFuture<MediaController>
+    private var controller: MediaController? = null
+    private var pending: (() -> Unit)? = null
+    private var stationName = ""
+    private var lastError = false
+
+    @Suppress("DEPRECATION")
+    private val vibrator: Vibrator by lazy {
+        if (Build.VERSION.SDK_INT >= 31) {
+            (getSystemService(VIBRATOR_MANAGER_SERVICE) as VibratorManager).defaultVibrator
+        } else {
+            getSystemService(VIBRATOR_SERVICE) as Vibrator
+        }
+    }
+
+    private val listener = object : Player.Listener {
+        override fun onIsPlayingChanged(isPlaying: Boolean) = pushState()
+        override fun onPlaybackStateChanged(playbackState: Int) = pushState()
+        override fun onPlayerError(error: PlaybackException) {
+            lastError = true
+            pushState()
+        }
+        override fun onMediaMetadataChanged(mediaMetadata: MediaMetadata) = pushTitle(mediaMetadata)
+    }
+
+    @SuppressLint("SetJavaScriptEnabled")
+    override fun onCreate(savedInstanceState: Bundle?) {
+        super.onCreate(savedInstanceState)
+        val bg = Color.parseColor("#0d1b2a")
+        val root = FrameLayout(this).apply { setBackgroundColor(bg) }
+        web = WebView(this).apply {
+            setBackgroundColor(bg)
+            settings.javaScriptEnabled = true
+            settings.domStorageEnabled = true
+            settings.mediaPlaybackRequiresUserGesture = false
+            addJavascriptInterface(Bridge(), "AndroidRadio")
+            loadUrl("file:///android_asset/index.html")
+        }
+        root.addView(
+            web,
+            FrameLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.MATCH_PARENT)
+        )
+        // Android 15 affiche l'appli sous les barres système : on garde la page en dehors.
+        ViewCompat.setOnApplyWindowInsetsListener(root) { v, insets ->
+            val b = insets.getInsets(WindowInsetsCompat.Type.systemBars())
+            v.setPadding(b.left, b.top, b.right, b.bottom)
+            insets
+        }
+        setContentView(root)
+
+        onBackPressedDispatcher.addCallback(this, object : OnBackPressedCallback(true) {
+            override fun handleOnBackPressed() {
+                web.evaluateJavascript("window.onBack ? onBack() : false") { r ->
+                    if (r != "true") moveTaskToBack(true)
+                }
+            }
+        })
+
+        if (Build.VERSION.SDK_INT >= 33 &&
+            checkSelfPermission(Manifest.permission.POST_NOTIFICATIONS) != PackageManager.PERMISSION_GRANTED
+        ) {
+            requestPermissions(arrayOf(Manifest.permission.POST_NOTIFICATIONS), 1)
+        }
+
+        val token = SessionToken(this, ComponentName(this, RadioService::class.java))
+        future = MediaController.Builder(this, token).buildAsync()
+        future.addListener({
+            val c = try { future.get() } catch (e: Exception) { null } ?: return@addListener
+            controller = c
+            c.addListener(listener)
+            pending?.invoke()
+            pending = null
+            pushState()
+            pushTitle(c.mediaMetadata)
+        }, ContextCompat.getMainExecutor(this))
+    }
+
+    private fun js(code: String) = runOnUiThread { web.evaluateJavascript(code, null) }
+
+    private fun pushState() {
+        val c = controller ?: return
+        val s = when {
+            lastError -> "error"
+            c.mediaItemCount == 0 -> "idle"
+            c.isPlaying -> "playing"
+            c.playbackState == Player.STATE_BUFFERING -> "buffering"
+            c.playbackState == Player.STATE_IDLE || c.playbackState == Player.STATE_ENDED -> "idle"
+            c.playWhenReady -> "buffering"
+            else -> "idle"
+        }
+        js("window.onNativeState && onNativeState('$s')")
+    }
+
+    /** Titre en cours : fourni par la radio dans le flux (métadonnées ICY « Artiste - Titre »). */
+    private fun pushTitle(m: MediaMetadata) {
+        val t = m.title?.toString()?.trim().orEmpty()
+        val shown = if (t.isEmpty() || t == stationName) "" else t
+        js("window.onNativeTitle && onNativeTitle(${JSONObject.quote(shown)})")
+    }
+
+    inner class Bridge {
+        @JavascriptInterface
+        fun play(url: String, name: String, genre: String) = runOnUiThread {
+            val action: () -> Unit = {
+                controller?.let { c ->
+                    stationName = name
+                    lastError = false
+                    val meta = MediaMetadata.Builder()
+                        .setTitle(name)
+                        .setArtist(genre)
+                        .build()
+                    val item = MediaItem.Builder()
+                        .setUri(url)
+                        .setMediaId(url)
+                        .setMediaMetadata(meta)
+                        .build()
+                    c.setMediaItem(item)
+                    c.prepare()
+                    c.play()
+                }
+            }
+            if (controller == null) pending = action else action()
+        }
+
+        @JavascriptInterface
+        fun stop() = runOnUiThread {
+            pending = null
+            stationName = ""
+            lastError = false
+            controller?.let {
+                it.stop()
+                it.clearMediaItems()
+            }
+        }
+
+        @JavascriptInterface
+        fun setVolume(v: Double) = runOnUiThread {
+            controller?.volume = v.toFloat().coerceIn(0f, 1f)
+        }
+
+        /** Petite vibration à chaque cran de la roue. */
+        @JavascriptInterface
+        fun tick() {
+            try {
+                if (vibrator.hasVibrator()) {
+                    vibrator.vibrate(VibrationEffect.createOneShot(14, VibrationEffect.DEFAULT_AMPLITUDE))
+                }
+            } catch (_: Exception) {
+            }
+        }
+    }
+
+    override fun onDestroy() {
+        controller?.removeListener(listener)
+        MediaController.releaseFuture(future)
+        web.destroy()
+        super.onDestroy()
+    }
+}
