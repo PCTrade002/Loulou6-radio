@@ -175,6 +175,14 @@ class MainActivity : ComponentActivity() {
             controller?.volume = v.toFloat().coerceIn(0f, 1f)
         }
 
+        @JavascriptInterface
+        fun setSleep(minutes: Int) = runOnUiThread {
+            RadioService.instance?.setSleep(minutes)
+        }
+
+        @JavascriptInterface
+        fun sleepLeft(): Double = (RadioService.instance?.sleepLeft() ?: 0L).toDouble()
+
         /** Petite vibration à chaque cran de la roue. */
         @JavascriptInterface
         fun tick() {

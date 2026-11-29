@@ -2,6 +2,8 @@ package fr.loulou6.radio
 
 import android.app.PendingIntent
 import android.content.Intent
+import android.os.Handler
+import android.os.Looper
 import androidx.media3.common.AudioAttributes
 import androidx.media3.common.C
 import androidx.media3.exoplayer.ExoPlayer
@@ -15,9 +17,39 @@ import androidx.media3.session.MediaSessionService
 class RadioService : MediaSessionService() {
 
     private var session: MediaSession? = null
+    private val handler = Handler(Looper.getMainLooper())
+    private var sleepAt = 0L
+    private val sleepRunnable = Runnable {
+        sleepAt = 0L
+        session?.player?.let {
+            it.stop()
+            it.clearMediaItems()
+        }
+    }
+
+    companion object {
+        var instance: RadioService? = null
+            private set
+    }
+
+    /** Arrêt automatique dans [minutes] minutes (0 = annuler). */
+    fun setSleep(minutes: Int) {
+        handler.removeCallbacks(sleepRunnable)
+        if (minutes > 0) {
+            val ms = minutes * 60_000L
+            sleepAt = System.currentTimeMillis() + ms
+            handler.postDelayed(sleepRunnable, ms)
+        } else {
+            sleepAt = 0L
+        }
+    }
+
+    /** Millisecondes restantes avant l'arrêt automatique (0 si inactif). */
+    fun sleepLeft(): Long = if (sleepAt == 0L) 0L else maxOf(0L, sleepAt - System.currentTimeMillis())
 
     override fun onCreate() {
         super.onCreate()
+        instance = this
         val attrs = AudioAttributes.Builder()
             .setUsage(C.USAGE_MEDIA)
             .setContentType(C.AUDIO_CONTENT_TYPE_MUSIC)
@@ -44,6 +76,8 @@ class RadioService : MediaSessionService() {
     }
 
     override fun onDestroy() {
+        handler.removeCallbacks(sleepRunnable)
+        instance = null
         session?.run {
             player.release()
             release()
