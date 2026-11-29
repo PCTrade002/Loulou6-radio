@@ -182,11 +182,22 @@ label{display:flex;flex-direction:column;gap:6px;font-size:13px;color:#c5d2de}
 {
 const NATIVE = window.AndroidRadio || null;
 const DEF = [
+  /* Roue 1 · Électro & chill */
   {n:'NTI', g:'Mix & Dance · Nantes 93.4', t:'NTI', c:'#1565c0', u:'http://streaming.radionti.com/nti-128.mp3', alt:'https://proxy.webradio.tools/streaming.radionti.com:80/nti-128.mp3'},
   {n:'Radio Meuh', g:'Électro, groove', t:'MEUH', c:'#e0a100', u:'http://radiomeuh.ice.infomaniak.ch/radiomeuh-128.mp3', alt:'https://radiomeuh2.ice.infomaniak.ch/radiomeuh2-128.mp3'},
-  {n:'OÜI FM Alternatif', g:'Rock alternatif, métal', t:'OUI', c:'#c62828', u:'http://ouifm2.ice.infomaniak.ch/ouifm2.mp3', alt:'http://alternatif.stream.ouifm.fr/ouifm2.mp3'},
   {n:'BOM Psytrance', g:'Psytrance · 1.FM', t:'PSY', c:'#00897b', u:'https://strm112.1.fm/psytrance_mobile_mp3', alt:'http://strm112.1.fm/psytrance_mobile_mp3'},
-  {n:'FIP Reggae', g:'Reggae, dub, dancehall', t:'FIP', c:'#2e7d32', u:'https://icecast.radiofrance.fr/fipreggae-midfi.mp3', alt:'https://icecast.radiofrance.fr/fipreggae-hifi.aac'}
+  {n:'Radio Nova', g:'Éclectique, groove', t:'NOVA', c:'#d81b60', u:'https://novazz.ice.infomaniak.ch/novazz-128.mp3', alt:'http://novazz.ice.infomaniak.ch/novazz-128.mp3'},
+  {n:'LYL Radio', g:'Indé · Lyon', t:'LYL', c:'#6a4bc4', u:'https://icecast.lyl.live/live'},
+  {n:'Station Station', g:'Club, indé', t:'STST', c:'#455a64', u:'https://libretime.stationstation.fr/main'},
+  {n:'Moss Garden', g:'Ambient', t:'MOSS', c:'#558b2f', u:'https://radio.moss.garden/listen/moss_garden/radio.mp3'},
+  /* Roue 2 · Rock, groove, jazz & reggae */
+  {n:'OÜI FM Alternatif', g:'Rock alternatif, métal', t:'OUI', c:'#c62828', u:'http://ouifm2.ice.infomaniak.ch/ouifm2.mp3', alt:'http://alternatif.stream.ouifm.fr/ouifm2.mp3'},
+  {n:'Couleur 3', g:'Rock, alternatif · Suisse', t:'C3', c:'#ef6c00', u:'https://stream.srg-ssr.ch/m/couleur3/mp3_128', alt:'http://stream.srg-ssr.ch/m/couleur3/mp3_128'},
+  {n:"Prun'", g:'Radio étudiante · Nantes', t:'PRUN', c:'#8e24aa', u:'https://www.prun.net/stream'},
+  {n:'Groove Cabane', g:'Funk, soul', t:'GRV', c:'#f4511e', u:'https://listen.radioking.com/radio/314264/stream/361499'},
+  {n:'TSF Jazz', g:'Jazz', t:'TSF', c:'#283593', u:'http://tsfjazz.ice.infomaniak.ch/tsfjazz-high.mp3', alt:'https://tsfjazz.ice.infomaniak.ch/tsfjazz-high.mp3'},
+  {n:'FIP Reggae', g:'Reggae, dub, dancehall', t:'FIP', c:'#2e7d32', u:'https://icecast.radiofrance.fr/fipreggae-midfi.mp3', alt:'https://icecast.radiofrance.fr/fipreggae-hifi.aac'},
+  {n:'SomaFM Heavyweight Reggae', g:'Reggae roots', t:'SOMA', c:'#00695c', u:'https://ice5.somafm.com/reggae-256-mp3', alt:'http://ice5.somafm.com/reggae-256-mp3'}
 ];
 const COLORS = ['#ff7a3d','#7b2d8e','#e0a100','#0f7c8c','#e2462f','#1565c0','#2e7d32','#d81b60'];
 const OFF = {n:'Radio coupée', g:'Silence', t:'OFF', c:'#3a4450', u:''};
@@ -195,7 +206,7 @@ const esc = s => String(s).replace(/[&<>"']/g, ch => ({'&':'&amp;','<':'&lt;','>
 const get = (k, d) => { try { const v = localStorage.getItem(k); return v === null ? d : JSON.parse(v); } catch (e) { return d; } };
 const put = (k, v) => { try { localStorage.setItem(k, JSON.stringify(v)); } catch (e) {} };
 
-let st = get('rw-stations3', null);
+let st = get('rw-stations4', null);
 if (!Array.isArray(st) || !st.length) st = DEF.map(x => ({...x}));
 let cur = 0, hi = 0, state = 'idle', title = '', lastOn = get('rw-last', 1), vol = get('rw-vol', 0.8);
 const list = () => [OFF, ...st];
@@ -428,7 +439,7 @@ $('list').addEventListener('click', e => {
   }
   if (page > pages() - 1) page = pages() - 1;
   hi = cur && pageOf(cur) === page ? cur : 0;
-  put('rw-stations3', st); renderList(); draw();
+  put('rw-stations4', st); renderList(); draw();
 });
 $('form').addEventListener('submit', e => {
   e.preventDefault();
@@ -438,10 +449,10 @@ $('form').addEventListener('submit', e => {
     const was = st[editing]; if (was.u === s.u && was.alt) s.alt = was.alt; st[editing] = s;
     if (editing + 1 === cur && was.u !== s.u) { state = 'idle'; cur = 0; page = pageOf(editing + 1); tune(editing + 1); }
   } else st.push(s);
-  put('rw-stations3', st); renderList(); fillForm(-1); draw();
+  put('rw-stations4', st); renderList(); fillForm(-1); draw();
 });
 $('reset').addEventListener('click', () => {
-  stopP(); cur = 0; hi = 0; page = 0; st = DEF.map(x => ({...x})); put('rw-stations3', st); renderList(); fillForm(-1); draw();
+  stopP(); cur = 0; hi = 0; page = 0; st = DEF.map(x => ({...x})); put('rw-stations4', st); renderList(); fillForm(-1); draw();
 });
 
 /* ---------- arrêt automatique ---------- */
