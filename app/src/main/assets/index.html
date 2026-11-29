@@ -21,8 +21,16 @@ html,body{margin:0;height:100%;overflow:hidden;background:#0d1b2a;color:var(--in
 header{display:flex;align-items:center;justify-content:space-between;padding:12px 16px 0}
 .logo{font-family:Anton,Impact,sans-serif;font-size:22px;letter-spacing:.3px}
 .icon{width:44px;height:44px;border-radius:22px;border:0;background:rgba(0,0,0,.38);color:#fff;display:grid;place-items:center;cursor:pointer}
-.stage{flex:1;display:grid;place-items:center;min-height:0;padding:8px 0}
-.wheel{position:relative;width:min(92vw,50vh);aspect-ratio:1;touch-action:none}
+.stage{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;min-height:0;padding:8px 0}
+.pager{display:flex;align-items:center;gap:6px}
+.pager[hidden]{display:none}
+.pg{width:44px;height:44px;border-radius:22px;border:0;background:rgba(0,0,0,.38);color:#fff;display:grid;place-items:center;cursor:pointer}
+.dots{display:flex;align-items:center;gap:8px;padding:0 6px}
+.dot{width:8px;height:8px;border-radius:4px;background:rgba(255,255,255,.35);transition:width .2s}
+.dot.on{width:22px;background:var(--o)}
+.plabel{font-size:12px;font-weight:600;color:var(--peach);min-width:56px;text-align:center}
+.grp{padding:12px 14px 6px;background:#0d1b2a;font-size:12px;font-weight:700;color:#ff9b6a}
+.wheel{position:relative;width:min(92vw,46vh);aspect-ratio:1;touch-action:none}
 .wheel svg{position:absolute;inset:0;width:100%;height:100%;overflow:visible}
 .center{position:absolute;inset:31%;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;pointer-events:none}
 .cname{font-family:Anton,Impact,sans-serif;font-size:clamp(17px,5.6vw,26px);line-height:1.05;text-wrap:balance}
@@ -50,7 +58,7 @@ h1{margin:0;font-family:Anton,Impact,sans-serif;font-weight:400;font-size:28px}
 .it .n{font-weight:600}
 .it .g{font-size:13px;color:#9fb1c2;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .it .warn{color:#ffb38a}
-.ib{width:44px;height:44px;border:0;background:transparent;color:#c5d2de;display:grid;place-items:center;cursor:pointer;flex:none}
+.ib{width:40px;height:44px;border:0;background:transparent;color:#c5d2de;display:grid;place-items:center;cursor:pointer;flex:none}
 .ib.del{color:#ff9b7a}
 form{display:flex;flex-direction:column;gap:11px;padding:16px;border-radius:18px;background:#13263a}
 .ft{font-weight:700;font-size:17px}
@@ -99,6 +107,12 @@ label{display:flex;flex-direction:column;gap:6px;font-size:13px;color:#c5d2de}
 <div class="wheel" id="wheel" role="listbox" aria-label="Roue des radios" tabindex="0">
 <svg id="wsvg" viewBox="0 0 350 350"></svg>
 <div class="center"><div class="cname" id="cname">Radio coupée</div><div class="cgenre" id="cgenre"></div><div class="cstat" id="cstat"></div></div>
+</div>
+<div class="pager" id="pager" hidden>
+<button class="pg" id="pgPrev" aria-label="Roue précédente"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M15 5l-7 7 7 7"/></svg></button>
+<div class="dots" id="dots"></div>
+<div class="plabel" id="plabel"></div>
+<button class="pg" id="pgNext" aria-label="Roue suivante"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M9 5l7 7-7 7"/></svg></button>
 </div>
 </div>
 
@@ -204,30 +218,50 @@ function tick() { try { if (NATIVE) NATIVE.tick(); else if (navigator.vibrate) n
 
 /* ---------- roue ---------- */
 const svg = $('wsvg'), C = 175, R = 128;
+const PER = 7;
+let page = 0;
+const pages = () => Math.max(1, Math.ceil(st.length / PER));
+const pageOf = g => g > 0 ? Math.floor((g - 1) / PER) : page;
+/* emplacements de la roue affichée : 0 = OFF, puis les stations de la page (index globaux) */
+const slots = () => { const a = [0]; for (let k = page * PER; k < Math.min(st.length, page * PER + PER); k++) a.push(k + 1); return a; };
 const pos = (i, N) => { const a = -Math.PI / 2 + i * 2 * Math.PI / N; return [C + R * Math.cos(a), C + R * Math.sin(a)]; };
 function draw() {
-  const L = list(), N = L.length, bs = Math.min(40, Math.PI * R / N * .74);
+  if (page > pages() - 1) page = pages() - 1;
+  const L = list(), S = slots(), N = S.length, bs = Math.min(40, Math.PI * R / N * .74);
   let h = `<circle cx="175" cy="175" r="173" fill="rgba(8,10,16,.6)" stroke="rgba(255,255,255,.14)" stroke-width="2"/>`;
   for (let i = 0; i < N; i++) h += `<line x1="175" y1="4" x2="175" y2="18" stroke="rgba(255,255,255,.5)" stroke-width="2" transform="rotate(${((i + .5) * 360 / N).toFixed(2)} 175 175)"/>`;
   h += `<circle cx="175" cy="175" r="${(R - bs - 12).toFixed(1)}" fill="rgba(8,10,16,.86)" stroke="rgba(255,255,255,.1)"/>`;
-  L.forEach((s, i) => {
-    const [x, y] = pos(i, N), on = i === hi, r = on ? bs * 1.18 : bs, fs = r * (s.t.length > 3 ? .42 : .52);
-    h += `<g transform="translate(${x.toFixed(1)} ${y.toFixed(1)})" opacity="${on || i === cur ? 1 : .8}">`
+  S.forEach((g, i) => {
+    const s = L[g], [x, y] = pos(i, N), on = g === hi, r = on ? bs * 1.18 : bs, fs = r * (s.t.length > 3 ? .42 : .52);
+    h += `<g transform="translate(${x.toFixed(1)} ${y.toFixed(1)})" opacity="${on || g === cur ? 1 : .8}">`
       + (on ? `<circle r="${(r + 6).toFixed(1)}" fill="rgba(255,122,61,.28)" stroke="#ff7a3d" stroke-width="3"/>` : '')
       + `<circle r="${r.toFixed(1)}" fill="${esc(s.c)}" stroke="rgba(255,255,255,.55)" stroke-width="2"/>`
       + `<text text-anchor="middle" dominant-baseline="central" font-family="Anton,Impact,sans-serif" font-size="${fs.toFixed(1)}" fill="#fff">${esc(s.t)}</text>`
-      + (i === cur && i && state === 'playing' ? `<circle cx="${(r * .72).toFixed(1)}" cy="${(-r * .72).toFixed(1)}" r="5" fill="#ff7a3d" stroke="#0d1b2a" stroke-width="2"/>` : '')
+      + (g === cur && g && state === 'playing' ? `<circle cx="${(r * .72).toFixed(1)}" cy="${(-r * .72).toFixed(1)}" r="5" fill="#ff7a3d" stroke="#0d1b2a" stroke-width="2"/>` : '')
       + `</g>`;
   });
   svg.innerHTML = h;
+  pager();
   info();
+}
+function pager() {
+  const n = pages();
+  $('pager').hidden = n < 2;
+  $('dots').innerHTML = Array.from({length: n}, (_, k) => `<span class="dot${k === page ? ' on' : ''}"></span>`).join('');
+  $('plabel').textContent = 'Roue ' + (page + 1) + '/' + n;
+}
+function setPage(p) {
+  const n = pages(); if (n < 2) return;
+  page = (p + n) % n;
+  hi = cur && pageOf(cur) === page ? cur : 0;
+  noise(); tick(); draw();
 }
 const STATUS = {idle:'Arrêtée', buffering:'Connexion…', playing:'● EN DIRECT', error:'Flux indisponible', nourl:'Flux à renseigner'};
 function info() {
   const L = list(), s = L[hi] || OFF, p = L[cur] || OFF;
   $('cname').textContent = s.n;
   $('cgenre').textContent = hi ? s.g || '' : '';
-  $('cstat').textContent = hi !== cur ? 'Relâche pour écouter' : (cur ? STATUS[state] || '' : '');
+  $('cstat').textContent = hi === 0 && cur ? (pages() > 1 ? 'Glisse ou change de roue' : 'Glisse pour choisir') : hi !== cur ? 'Relâche pour écouter' : (cur ? STATUS[state] || '' : '');
   const b = $('pbadge'); b.textContent = p.t; b.style.background = p.c;
   let song, artist;
   if (!cur) { song = 'Radio coupée'; artist = 'Glisse le doigt sur la roue pour choisir'; $('now').textContent = 'Radio coupée'; }
@@ -264,40 +298,49 @@ function tune(i) {
 function toggle() {
   ensureAudio();
   if (cur && (state === 'playing' || state === 'buffering')) { stopP(); title = ''; draw(); return; }
-  const n = list().length;
-  tune(cur || (lastOn > 0 && lastOn < n ? lastOn : 1));
+  const n = list().length, g = cur || (lastOn > 0 && lastOn < n ? lastOn : (n > 1 ? 1 : 0));
+  if (!g) return;
+  page = pageOf(g);
+  tune(g);
 }
 const wheel = $('wheel');
-let drag = false, centerTap = false;
+let drag = false, centerTap = false, sx = 0;
 function idxAt(e) {
   const b = wheel.getBoundingClientRect(), x = e.clientX - b.left - b.width / 2, y = e.clientY - b.top - b.height / 2;
   if (Math.hypot(x, y) < b.width * .2) return -1;
   let a = Math.atan2(y, x) + Math.PI / 2; if (a < 0) a += 2 * Math.PI;
-  const N = list().length; return Math.round(a / (2 * Math.PI / N)) % N;
+  const S = slots(), N = S.length; return S[Math.round(a / (2 * Math.PI / N)) % N];
 }
 function setHi(i) { if (i === hi) return; hi = i; tick(); draw(); }
 wheel.addEventListener('pointerdown', e => {
   ensureAudio();
   const i = idxAt(e);
-  if (i < 0) { centerTap = true; return; }
+  if (i < 0) { centerTap = true; sx = e.clientX; return; }
   drag = true; try { wheel.setPointerCapture(e.pointerId); } catch (er) {}
   document.body.classList.add('tuning'); setHi(i);
 });
 wheel.addEventListener('pointermove', e => { if (!drag) return; const i = idxAt(e); if (i >= 0) setHi(i); });
-const end = () => {
+const end = e => {
   if (drag) { drag = false; document.body.classList.remove('tuning'); tune(hi); }
-  else if (centerTap) toggle();
+  else if (centerTap) {
+    const dx = e && e.clientX !== undefined ? e.clientX - sx : 0;
+    if (Math.abs(dx) > 40 && pages() > 1) setPage(page + (dx < 0 ? 1 : -1)); else toggle();
+  }
   centerTap = false;
 };
 wheel.addEventListener('pointerup', end);
 wheel.addEventListener('pointercancel', () => { centerTap = false; if (drag) end(); });
 wheel.addEventListener('keydown', e => {
-  const N = list().length;
-  if (e.key === 'ArrowRight' || e.key === 'ArrowDown') { setHi((hi + 1) % N); e.preventDefault(); }
-  else if (e.key === 'ArrowLeft' || e.key === 'ArrowUp') { setHi((hi - 1 + N) % N); e.preventDefault(); }
+  const S = slots(), N = S.length, k = Math.max(0, S.indexOf(hi));
+  if (e.key === 'ArrowRight' || e.key === 'ArrowDown') { setHi(S[(k + 1) % N]); e.preventDefault(); }
+  else if (e.key === 'ArrowLeft' || e.key === 'ArrowUp') { setHi(S[(k - 1 + N) % N]); e.preventDefault(); }
+  else if (e.key === 'PageDown') { setPage(page + 1); e.preventDefault(); }
+  else if (e.key === 'PageUp') { setPage(page - 1); e.preventDefault(); }
   else if (e.key === 'Enter' || e.key === ' ') { ensureAudio(); tune(hi); e.preventDefault(); }
 });
 $('play').addEventListener('click', toggle);
+$('pgPrev').addEventListener('click', () => { ensureAudio(); setPage(page - 1); });
+$('pgNext').addEventListener('click', () => { ensureAudio(); setPage(page + 1); });
 $('vol').value = Math.round(vol * 100);
 $('vol').addEventListener('input', e => setVol(e.target.value / 100));
 
@@ -306,9 +349,13 @@ let editing = -1, color = COLORS[0];
 const panel = $('panel');
 const sigle = n => (n.replace(/^radio\s+/i, '').replace(/[^0-9a-z]/gi, '').slice(0, 4) || 'FM').toUpperCase();
 function renderList() {
-  $('list').innerHTML = st.map((s, i) => `<div class="it">
+  const up = '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M6 15l6-6 6 6"/></svg>';
+  const dn = '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M6 9l6 6 6-6"/></svg>';
+  $('list').innerHTML = st.map((s, i) => (i % PER === 0 ? `<div class="grp">Roue ${i / PER + 1}</div>` : '') + `<div class="it">
 <div class="badge" style="background:${esc(s.c)}">${esc(s.t)}</div>
 <div class="grow"><div class="n">${esc(s.n)}</div><div class="g${s.u ? '' : ' warn'}">${s.u ? esc(s.g || s.u) : 'Flux à renseigner'}</div></div>
+<button class="ib" data-act="up" data-i="${i}" aria-label="Monter ${esc(s.n)}"${i ? '' : ' disabled style="opacity:.25"'}>${up}</button>
+<button class="ib" data-act="down" data-i="${i}" aria-label="Descendre ${esc(s.n)}"${i < st.length - 1 ? '' : ' disabled style="opacity:.25"'}>${dn}</button>
 <button class="ib" data-act="edit" data-i="${i}" aria-label="Modifier ${esc(s.n)}"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 20h4L19 9l-4-4L4 16z"/></svg></button>
 <button class="ib del" data-act="del" data-i="${i}" aria-label="Supprimer ${esc(s.n)}"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M5 7h14M10 11v6M14 11v6M7 7l1 12h8l1-12M9 7V4h6v3"/></svg></button>
 </div>`).join('');
@@ -334,12 +381,22 @@ $('fcancel').addEventListener('click', () => fillForm(-1));
 $('list').addEventListener('click', e => {
   const b = e.target.closest('button'); if (!b) return;
   const i = +b.dataset.i;
-  if (b.dataset.act === 'edit') { fillForm(i); $('fn').focus(); }
-  else {
-    if (i + 1 === cur) { stopP(); cur = 0; hi = 0; }
-    else if (i + 1 < cur) { cur--; hi = cur; }
-    st.splice(i, 1); put('rw-stations3', st); renderList(); fillForm(-1); draw();
+  const act = b.dataset.act;
+  if (act === 'edit') { fillForm(i); $('fn').focus(); return; }
+  if (act === 'up' || act === 'down') {
+    const j = act === 'up' ? i - 1 : i + 1; if (j < 0 || j >= st.length) return;
+    [st[i], st[j]] = [st[j], st[i]];
+    const sw = g => g === i + 1 ? j + 1 : g === j + 1 ? i + 1 : g;
+    cur = sw(cur); lastOn = sw(lastOn); put('rw-last', lastOn);
+  } else {
+    if (i + 1 === cur) { stopP(); cur = 0; }
+    else if (i + 1 < cur) cur--;
+    if (i + 1 < lastOn) lastOn--;
+    st.splice(i, 1);
   }
+  if (page > pages() - 1) page = pages() - 1;
+  hi = cur && pageOf(cur) === page ? cur : 0;
+  put('rw-stations3', st); renderList(); draw();
 });
 $('form').addEventListener('submit', e => {
   e.preventDefault();
@@ -347,12 +404,12 @@ $('form').addEventListener('submit', e => {
   const s = {n, g:$('fg').value.trim(), t:($('ft').value.trim() || sigle(n)).toUpperCase().slice(0, 4), u:$('fu').value.trim(), c:color};
   if (editing >= 0) {
     const was = st[editing]; if (was.u === s.u && was.alt) s.alt = was.alt; st[editing] = s;
-    if (editing + 1 === cur && was.u !== s.u) { state = 'idle'; cur = 0; tune(editing + 1); }
+    if (editing + 1 === cur && was.u !== s.u) { state = 'idle'; cur = 0; page = pageOf(editing + 1); tune(editing + 1); }
   } else st.push(s);
   put('rw-stations3', st); renderList(); fillForm(-1); draw();
 });
 $('reset').addEventListener('click', () => {
-  stopP(); cur = 0; hi = 0; st = DEF.map(x => ({...x})); put('rw-stations3', st); renderList(); fillForm(-1); draw();
+  stopP(); cur = 0; hi = 0; page = 0; st = DEF.map(x => ({...x})); put('rw-stations3', st); renderList(); fillForm(-1); draw();
 });
 
 setVol(vol);
