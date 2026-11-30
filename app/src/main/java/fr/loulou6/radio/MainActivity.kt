@@ -4,6 +4,7 @@ import android.Manifest
 import android.annotation.SuppressLint
 import android.content.ComponentName
 import android.content.pm.PackageManager
+import android.net.Uri
 import android.graphics.Color
 import android.os.Build
 import android.os.Bundle
@@ -12,10 +13,13 @@ import android.os.Vibrator
 import android.os.VibratorManager
 import android.view.ViewGroup
 import android.webkit.JavascriptInterface
+import android.webkit.ValueCallback
+import android.webkit.WebChromeClient
 import android.webkit.WebView
 import android.widget.FrameLayout
 import androidx.activity.ComponentActivity
 import androidx.activity.OnBackPressedCallback
+import androidx.activity.result.contract.ActivityResultContracts
 import androidx.core.content.ContextCompat
 import androidx.core.view.ViewCompat
 import androidx.core.view.WindowInsetsCompat
@@ -40,6 +44,13 @@ class MainActivity : ComponentActivity() {
     private var pending: (() -> Unit)? = null
     private var stationName = ""
     private var lastError = false
+
+    /** Sélecteur de photo pour l'arrière-plan (<input type="file"> de la page). */
+    private var fileCallback: ValueCallback<Array<Uri>>? = null
+    private val pickImage = registerForActivityResult(ActivityResultContracts.GetContent()) { uri ->
+        fileCallback?.onReceiveValue(if (uri != null) arrayOf(uri) else null)
+        fileCallback = null
+    }
 
     @Suppress("DEPRECATION")
     private val vibrator: Vibrator by lazy {
@@ -71,6 +82,23 @@ class MainActivity : ComponentActivity() {
             settings.domStorageEnabled = true
             settings.mediaPlaybackRequiresUserGesture = false
             addJavascriptInterface(Bridge(), "AndroidRadio")
+            webChromeClient = object : WebChromeClient() {
+                override fun onShowFileChooser(
+                    webView: WebView?,
+                    filePathCallback: ValueCallback<Array<Uri>>?,
+                    fileChooserParams: FileChooserParams?
+                ): Boolean {
+                    fileCallback?.onReceiveValue(null)
+                    fileCallback = filePathCallback
+                    return try {
+                        pickImage.launch("image/*")
+                        true
+                    } catch (e: Exception) {
+                        fileCallback = null
+                        false
+                    }
+                }
+            }
             loadUrl("file:///android_asset/index.html")
         }
         root.addView(

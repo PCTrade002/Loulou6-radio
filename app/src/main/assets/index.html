@@ -46,6 +46,20 @@ header{display:flex;align-items:center;justify-content:space-between;padding:12p
 .chips{display:flex;gap:6px;flex-wrap:wrap;justify-content:center}
 .chip{min-width:50px;height:40px;padding:0 6px;border-radius:20px;border:1px solid #2d4660;background:transparent;color:#fff;font:inherit;font-weight:600;cursor:pointer}
 .chip[aria-pressed=true]{background:#fff;color:#0d1b2a;border-color:#fff}
+.scene.photo{background-size:cover;background-position:center}
+.scene .dim{position:absolute;inset:0;background:#000}
+h2.sec{margin:6px 0 10px;font-size:15px;font-weight:700;color:#ff9b6a}
+.bgs{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin-bottom:12px}
+.bgt{position:relative;aspect-ratio:3/4;border-radius:14px;overflow:hidden;border:3px solid transparent;padding:0;background:#16283a;cursor:pointer;color:#fff}
+.bgt[aria-pressed=true]{border-color:var(--o)}
+.bgt svg{position:absolute;inset:0;width:100%;height:100%}
+.bgt span{position:absolute;left:0;right:0;bottom:0;padding:14px 6px 6px;font:600 12px Inter,sans-serif;background:linear-gradient(transparent,rgba(0,0,0,.75));text-align:center}
+.bgt .ph{position:absolute;inset:0;background-size:cover;background-position:center}
+.bgt .plus{position:absolute;inset:0;display:grid;place-items:center;color:#c5d2de}
+.prow{display:flex;align-items:center;gap:10px;margin:0 0 8px;font-size:13px;color:#c5d2de}
+.prow input[type=range]{flex:1}
+.link{border:0;background:transparent;color:#ff9b7a;font:inherit;font-size:14px;text-decoration:underline;min-height:44px;cursor:pointer;padding:0}
+.msg{font-size:13px;color:#ffb38a;min-height:1em;margin:0 0 6px}
 .grp{padding:12px 14px 6px;background:#0d1b2a;font-size:12px;font-weight:700;color:#ff9b6a}
 .wheel{position:relative;width:min(92vw,46vh);aspect-ratio:1;touch-action:none}
 .wheel svg{position:absolute;inset:0;width:100%;height:100%;overflow:visible}
@@ -95,29 +109,14 @@ label{display:flex;flex-direction:column;gap:6px;font-size:13px;color:#c5d2de}
 </style>
 </head>
 <body>
-<div class="scene" aria-hidden="true">
-<svg viewBox="0 0 390 844" preserveAspectRatio="xMidYMax slice">
-<defs><linearGradient id="sky" x1="0" y1="0" x2="0" y2="1">
-<stop offset="0" stop-color="#0d1b2a"/><stop offset=".38" stop-color="#1f3a52"/><stop offset=".72" stop-color="#c4573a"/><stop offset=".86" stop-color="#f29a4a"/><stop offset="1" stop-color="#2a1a24"/></linearGradient></defs>
-<rect width="390" height="844" fill="url(#sky)"/>
-<circle cx="280" cy="640" r="70" fill="#ffc36b" opacity=".85"/>
-<g fill="#160f18">
-<rect x="0" y="650" width="34" height="194"/><rect x="30" y="600" width="26" height="244"/><rect x="52" y="668" width="40" height="176"/>
-<rect x="90" y="560" width="22" height="284"/><rect x="108" y="620" width="36" height="224"/><rect x="140" y="680" width="44" height="164"/>
-<rect x="182" y="590" width="18" height="254"/><rect x="198" y="640" width="30" height="204"/><rect x="226" y="700" width="50" height="144"/>
-<rect x="300" y="672" width="28" height="172"/><rect x="326" y="610" width="20" height="234"/><rect x="344" y="690" width="46" height="154"/>
-<path d="M258 844 L262 690 L266 844 Z"/>
-<path d="M262 692 q-30 -6 -44 14 q22 -18 44 -10 q-22 2 -36 26 q20 -22 36 -14 q4 -12 26 -16 q-16 -4 -26 0 q16 -14 40 -6 q-20 -12 -40 6"/>
-</g>
-</svg>
-</div>
+<div class="scene" id="scene" aria-hidden="true"></div>
 
 <main class="app">
 <header>
 <div class="logo">LOULOU6 RADIO<span class="ver" id="ver"></span></div>
 <div class="hbtns">
 <button class="sleepb" id="sleepBtn" aria-label="Arrêt automatique"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 14.5A8 8 0 1 1 9.5 4a6.5 6.5 0 0 0 10.5 10.5z"/></svg><span id="sleepTxt">Off</span></button>
-<button class="icon" id="openSt" aria-label="Mes stations">
+<button class="icon" id="openSt" aria-label="Réglages">
 <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 6h16M4 12h16M4 18h10"/></svg>
 </button>
 </div>
@@ -161,11 +160,20 @@ label{display:flex;flex-direction:column;gap:6px;font-size:13px;color:#c5d2de}
 </section>
 </div>
 
-<section class="panel" id="panel" aria-label="Mes stations">
+<section class="panel" id="panel" aria-label="Réglages">
 <div class="ph">
 <button class="icon" id="closeSt" aria-label="Retour"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M15 5l-7 7 7 7"/></svg></button>
-<h1>Mes stations</h1>
+<h1>Réglages</h1>
 </div>
+<h2 class="sec">Arrière-plan</h2>
+<div class="bgs" id="bgs"></div>
+<input type="file" id="photoIn" accept="image/*" hidden>
+<div id="photoOpts" hidden>
+<label class="prow">Assombrir <input type="range" id="dimIn" min="0" max="80" value="35"></label>
+<button class="link" id="photoDel">Retirer ma photo</button>
+</div>
+<p class="msg" id="bgMsg" role="status"></p>
+<h2 class="sec">Mes stations</h2>
 <div class="list" id="list"></div>
 <form id="form" novalidate>
 <div class="ft" id="ftitle">Nouvelle station</div>
@@ -496,6 +504,88 @@ $('sGo').addEventListener('click', () => { setSleep(sleepMin); closeSheet(); });
 $('sOff').addEventListener('click', () => { setSleep(0); closeSheet(); });
 setInterval(showSleep, 15000);
 document.addEventListener('visibilitychange', () => { if (!document.hidden) showSleep(); });
+
+/* ---------- arrière-plans ---------- */
+const SCENES = {
+  sunset: {n: 'Coucher de soleil', svg: u => `<defs><linearGradient id="g${u}" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#0d1b2a"/><stop offset=".38" stop-color="#1f3a52"/><stop offset=".72" stop-color="#c4573a"/><stop offset=".86" stop-color="#f29a4a"/><stop offset="1" stop-color="#2a1a24"/></linearGradient></defs>
+<rect width="390" height="844" fill="url(#g${u})"/><circle cx="280" cy="640" r="70" fill="#ffc36b" opacity=".85"/>
+<g fill="#160f18"><rect x="0" y="650" width="34" height="194"/><rect x="30" y="600" width="26" height="244"/><rect x="52" y="668" width="40" height="176"/><rect x="90" y="560" width="22" height="284"/><rect x="108" y="620" width="36" height="224"/><rect x="140" y="680" width="44" height="164"/><rect x="182" y="590" width="18" height="254"/><rect x="198" y="640" width="30" height="204"/><rect x="226" y="700" width="50" height="144"/><rect x="300" y="672" width="28" height="172"/><rect x="326" y="610" width="20" height="234"/><rect x="344" y="690" width="46" height="154"/><path d="M258 844 L262 690 L266 844 Z"/><path d="M262 692 q-30 -6 -44 14 q22 -18 44 -10 q-22 2 -36 26 q20 -22 36 -14 q4 -12 26 -16 q-16 -4 -26 0 q16 -14 40 -6 q-20 -12 -40 6"/></g>`},
+  night: {n: 'Nuit en ville', svg: u => {
+    const B = [[0,560,46],[44,500,38],[80,590,50],[128,470,34],[160,540,48],[206,600,40],[244,450,44],[286,560,36],[320,510,40],[358,580,32]];
+    let w = '';
+    B.forEach(([x, y, bw], i) => { for (let yy = y + 16; yy < 830; yy += 22) for (let xx = x + 6; xx < x + bw - 6; xx += 10) if ((xx * 7 + yy * 3 + i * 11) % 5 < 2) w += `<rect x="${xx}" y="${yy}" width="5" height="8"/>`; });
+    return `<defs><linearGradient id="g${u}" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#03050c"/><stop offset=".6" stop-color="#0e1a36"/><stop offset="1" stop-color="#22315c"/></linearGradient></defs>
+<rect width="390" height="844" fill="url(#g${u})"/><circle cx="300" cy="150" r="34" fill="#e9eef7"/><circle cx="312" cy="142" r="30" fill="#0a1124"/>
+<g fill="#fff" opacity=".7"><circle cx="40" cy="80" r="1.4"/><circle cx="120" cy="140" r="1"/><circle cx="210" cy="60" r="1.2"/><circle cx="90" cy="260" r="1"/><circle cx="250" cy="230" r="1.4"/><circle cx="360" cy="300" r="1"/><circle cx="170" cy="330" r="1.2"/></g>
+<g fill="#070b16">${B.map(([x, y, bw]) => `<rect x="${x}" y="${y}" width="${bw}" height="${844 - y}"/>`).join('')}</g><g fill="#ffd27a" opacity=".85">${w}</g>`; }},
+  vice: {n: 'Vice Beach', svg: u => `<defs><linearGradient id="g${u}" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#1b0a3a"/><stop offset=".45" stop-color="#7b1f6e"/><stop offset=".68" stop-color="#e2466b"/><stop offset=".74" stop-color="#ff9a5a"/><stop offset=".74" stop-color="#1d2a6b"/><stop offset="1" stop-color="#0b1236"/></linearGradient>
+<linearGradient id="s${u}" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ffe27a"/><stop offset="1" stop-color="#ff5e7e"/></linearGradient></defs>
+<rect width="390" height="844" fill="url(#g${u})"/><circle cx="195" cy="560" r="96" fill="url(#s${u})"/>
+<g fill="#7b1f6e"><rect x="90" y="560" width="210" height="6"/><rect x="90" y="580" width="210" height="8"/><rect x="90" y="602" width="210" height="10"/></g>
+<g stroke="#ff9a5a" stroke-opacity=".35" stroke-width="2"><line x1="0" y1="660" x2="390" y2="660"/><line x1="0" y1="700" x2="390" y2="700"/><line x1="0" y1="760" x2="390" y2="760"/></g>
+<g fill="#12051f"><path d="M40 844 L46 600 L52 844 Z"/><path d="M46 602 q-34 -8 -54 14 q26 -20 54 -12 q-26 4 -44 30 q24 -26 44 -16 q6 -14 34 -18 q-20 -6 -34 0 q20 -16 50 -6 q-24 -14 -50 8"/><path d="M336 844 L341 650 L346 844 Z"/><path d="M341 652 q-28 -6 -46 12 q22 -16 46 -10 q-22 4 -38 26 q20 -22 38 -14 q6 -12 30 -16 q-18 -4 -30 0 q18 -14 44 -6 q-22 -12 -44 8"/></g>`},
+  desert: {n: 'Désert', svg: u => `<defs><linearGradient id="g${u}" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#2d3e6b"/><stop offset=".45" stop-color="#e98a5d"/><stop offset=".7" stop-color="#f6c177"/><stop offset="1" stop-color="#c9774a"/></linearGradient></defs>
+<rect width="390" height="844" fill="url(#g${u})"/><circle cx="110" cy="520" r="54" fill="#fff1c9" opacity=".9"/>
+<path d="M0 620 L60 620 L70 560 L150 560 L160 620 L390 620 L390 844 L0 844 Z" fill="#9b4a3a"/><path d="M220 640 L250 640 L258 590 L330 590 L338 640 L390 640 L390 844 L220 844 Z" fill="#7d3a30"/>
+<path d="M0 720 Q120 690 220 720 T390 710 L390 844 L0 844 Z" fill="#5c2a2a"/>
+<g fill="#2b1a1a"><rect x="296" y="660" width="12" height="90" rx="6"/><rect x="280" y="680" width="10" height="34" rx="5"/><rect x="280" y="706" width="20" height="9" rx="4"/><rect x="314" y="672" width="10" height="30" rx="5"/><rect x="304" y="694" width="20" height="9" rx="4"/></g>`},
+  dark: {n: 'Sobre', svg: u => `<defs><radialGradient id="g${u}" cx=".5" cy=".35" r=".9"><stop offset="0" stop-color="#24344a"/><stop offset="1" stop-color="#070a10"/></radialGradient></defs><rect width="390" height="844" fill="url(#g${u})"/>`}
+};
+let bgKey = get('rw-bg', 'sunset'), dim = get('rw-dim', 35), photo = null;
+try { photo = localStorage.getItem('rw-photo'); } catch (e) {}
+if (bgKey === 'photo' && !photo) bgKey = 'sunset';
+const sceneEl = $('scene');
+function applyBg() {
+  if (bgKey === 'photo' && photo) {
+    sceneEl.className = 'scene photo';
+    sceneEl.style.backgroundImage = `url("${photo}")`;
+    sceneEl.innerHTML = `<div class="dim" style="opacity:${dim / 100}"></div>`;
+  } else {
+    sceneEl.className = 'scene';
+    sceneEl.style.backgroundImage = '';
+    sceneEl.innerHTML = `<svg viewBox="0 0 390 844" preserveAspectRatio="xMidYMax slice">${(SCENES[bgKey] || SCENES.sunset).svg('m')}</svg>`;
+  }
+}
+function renderBgs() {
+  $('bgs').innerHTML = Object.keys(SCENES).map(k => `<button class="bgt" data-bg="${k}" aria-pressed="${k === bgKey}"><svg viewBox="0 0 390 844" preserveAspectRatio="xMidYMax slice" aria-hidden="true">${SCENES[k].svg('t' + k)}</svg><span>${SCENES[k].n}</span></button>`).join('')
+    + `<button class="bgt" data-bg="photo" aria-pressed="${bgKey === 'photo'}">` + (photo ? `<div class="ph" id="phThumb"></div>` : `<div class="plus"><svg width="30" height="30" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg></div>`) + `<span>${photo ? 'Ma photo' : 'Ajouter une photo'}</span></button>`;
+  if (photo) $('phThumb').style.backgroundImage = `url("${photo}")`;
+  $('photoOpts').hidden = !photo;
+  $('dimIn').value = dim;
+}
+function setBg(k) { bgKey = k; put('rw-bg', k); applyBg(); renderBgs(); }
+$('bgs').addEventListener('click', e => {
+  const b = e.target.closest('button'); if (!b) return;
+  $('bgMsg').textContent = '';
+  if (b.dataset.bg === 'photo') { if (photo && bgKey !== 'photo') setBg('photo'); else $('photoIn').click(); }
+  else setBg(b.dataset.bg);
+});
+$('photoIn').addEventListener('change', e => {
+  const f = e.target.files && e.target.files[0]; e.target.value = '';
+  if (!f) return;
+  $('bgMsg').textContent = 'Chargement de la photo…';
+  const rd = new FileReader();
+  rd.onerror = () => { $('bgMsg').textContent = "Impossible de lire cette image."; };
+  rd.onload = () => {
+    const img = new Image();
+    img.onerror = () => { $('bgMsg').textContent = "Format d'image non pris en charge."; };
+    img.onload = () => {
+      const max = 1400, k = Math.min(1, max / Math.max(img.width, img.height));
+      const c = document.createElement('canvas'); c.width = Math.round(img.width * k); c.height = Math.round(img.height * k);
+      c.getContext('2d').drawImage(img, 0, 0, c.width, c.height);
+      const data = c.toDataURL('image/jpeg', .82);
+      try { localStorage.setItem('rw-photo', data); }
+      catch (er) { $('bgMsg').textContent = 'Photo trop lourde, essaie une autre image.'; return; }
+      photo = data; $('bgMsg').textContent = ''; setBg('photo');
+    };
+    img.src = rd.result;
+  };
+  rd.readAsDataURL(f);
+});
+$('dimIn').addEventListener('input', e => { dim = +e.target.value; put('rw-dim', dim); if (bgKey === 'photo') applyBg(); });
+$('photoDel').addEventListener('click', () => { try { localStorage.removeItem('rw-photo'); } catch (e) {} photo = null; setBg(bgKey === 'photo' ? 'sunset' : bgKey); });
+$('openSt').addEventListener('click', renderBgs);
+applyBg();
 
 /* ---------- version ---------- */
 {
