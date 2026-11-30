@@ -235,7 +235,33 @@ const DEF = [
   {w:3, n:'La Patate Douce', g:'Disco-funk, afro-soul, house', t:'PAT', c:'#ff7043', u:'https://listen.radioking.com/radio/285742/stream/472984'},
   {w:3, n:'FIP Jazz', g:'Jazz, sans pub', t:'FIPJ', c:'#283593', u:'http://icecast.radiofrance.fr/fipjazz-hifi.aac', alt:'https://icecast.radiofrance.fr/fipjazz-midfi.mp3'},
   {w:3, n:'RKS', g:"L'esprit grenoblois · 97.0", t:'RKS', c:'#0f7c8c', u:'http://rocket.streamradio.fr:8024/stream', alt:'https://vps.cbad.fr/rks.dab'},
-  {w:3, n:'Radio Sainte-Baume', g:'Pop, hits · Var 88.9', t:'RSB', c:'#e2462f', u:''}
+  {w:3, n:'Radio Sainte-Baume', g:'Pop, hits · Var 88.9', t:'RSB', c:'#e2462f', u:''},
+  /* Roue 5 · GTA Los Santos (GTA V) */
+  {w:4, n:'Worldwide FM', g:'Éclectique, jazz, soul · ≈ WorldWide FM', t:'WWFM', c:'#212121', u:'https://worldwide-fm.radiocult.fm/stream'},
+  {w:4, n:'dublab', g:'Beats, électro L.A. · ≈ FlyLo FM', t:'DUB', c:'#7cb342', u:'http://dublab.out.airtime.pro:8000/dublab_a'},
+  {w:4, n:'Sensimedia Hip Hop', g:'Rap · ≈ Radio Los Santos', t:'SENS', c:'#6a1b9a', u:'https://sensihiphop.radioca.st/stream'},
+  {w:4, n:'Radio Woodstock', g:'Classic rock · ≈ Los Santos Rock Radio', t:'WOOD', c:'#8d6e63', u:'https://stream.revma.ihrhls.com/zc7332'},
+  {w:4, n:'Real Punk Radio', g:'Punk · ≈ Channel X', t:'PUNK', c:'#d32f2f', u:'http://149.56.155.73:8080/stream'},
+  {w:4, n:'TEKnival Radio', g:'Techno · ≈ Los Santos Underground', t:'TEK', c:'#37474f', u:'https://listen.teknivalradio.com/listen/teknivalradio/radio.mp3'},
+  {w:4, n:'Radio Nopal', g:'Communautaire mexicaine · ≈ East Los FM', t:'NOPL', c:'#2e7d32', u:'https://radio.mensajito.mx/nopalA'},
+  {w:4, n:'Funky Radio', g:'Soul, funk · ≈ The Lowdown 91.1', t:'FUNK', c:'#ef6c00', u:'https://funkyradio.streamingmedia.it/play.mp3'},
+  /* Roue 6 · GTA Vice City (années 80) */
+  {w:5, n:'Yacht Rock Miami', g:'Soft rock, ballades · ≈ Emotion 98.3', t:'YACH', c:'#00acc1', u:'https://usa20.fastcast4u.com:4100/1753014835'},
+  {w:5, n:'Nightride FM', g:'Synthwave, new wave · ≈ Wave 103', t:'NITE', c:'#8e24aa', u:'https://stream.nightride.fm/nightride.mp3'},
+  {w:5, n:'Italoradio.fm', g:'Italo-disco, pop 80s · ≈ Flash FM', t:'ITAL', c:'#e91e63', u:'http://cc6.beheerstream.com:8102/stream'},
+  {w:5, n:'Disco Factory FM', g:'Disco, funk · ≈ Fever 105', t:'DISC', c:'#fdd835', u:'https://s5.radio.co/s253044a7a/listen'},
+  {w:5, n:'TotalRock', g:'Hard rock, métal · ≈ V-Rock', t:'ROCK', c:'#424242', u:'https://s3.citrus3.com:8056/stream'},
+  {w:5, n:'Poolsuite FM', g:'Pop ensoleillée · ambiance Miami', t:'POOL', c:'#ff8a65', u:'https://s5.radio.co/sc9cb59935/listen'},
+  {w:5, n:'Synthetic FM', g:'Synthpop · ambiance 80s', t:'SYNT', c:'#5e35b1', u:'https://mediaserv38.live-streams.nl:18040/live'},
+  {w:5, n:'GTA Radio', g:'Morceaux des radios de GTA', t:'GTA', c:'#43a047', u:'https://stream.laut.fm/gta-classics'},
+  /* Roue 7 · GTA San Andreas (années 90) */
+  {w:6, n:'MRG.fm Planet Hip Hop', g:'Rap · ≈ Radio Los Santos', t:'MRG', c:'#4e342e', u:'http://listen.mrg.fm:8100/stream'},
+  {w:6, n:'International Rare Groove', g:'Rare groove, funk · ≈ Master Sounds 98.3', t:'IRG', c:'#bf360c', u:'https://s131.radiolize.com/radio/8110/radio.mp3'},
+  {w:6, n:'King Dub Radio', g:'Reggae, dub · ≈ K-Jah West', t:'KDUB', c:'#2e7d32', u:'http://london-dedicated.myautodj.com:8862/stream'},
+  {w:6, n:'The Funky Channel', g:'Funk, P-funk · ≈ Bounce FM', t:'FNKC', c:'#f57c00', u:'http://cast3.my-control-panel.com:8170/stream'},
+  {w:6, n:'Deeper Shades of House', g:'House · ≈ SF-UR', t:'HOUS', c:'#0277bd', u:'https://andromeda.housejunkie.ca/radio/8000/radio.mp3'},
+  {w:6, n:'KEXP', g:'Rock alternatif · ≈ Radio X', t:'KEXP', c:'#c2185b', u:'https://kexp.streamguys1.com/kexp160.aac'},
+  {w:6, n:'Radio Caroline', g:'Classic rock · ≈ K-DST', t:'CARO', c:'#6d4c41', u:'http://78.129.202.200:8040/'}
 ];
 const COLORS = ['#ff7a3d','#7b2d8e','#e0a100','#0f7c8c','#e2462f','#1565c0','#2e7d32','#d81b60'];
 const OFF = {n:'Radio coupée', g:'Silence', t:'OFF', c:'#3a4450', u:''};
@@ -244,13 +270,13 @@ const esc = s => String(s).replace(/[&<>"']/g, ch => ({'&':'&amp;','<':'&lt;','>
 const get = (k, d) => { try { const v = localStorage.getItem(k); return v === null ? d : JSON.parse(v); } catch (e) { return d; } };
 const put = (k, v) => { try { localStorage.setItem(k, JSON.stringify(v)); } catch (e) {} };
 
-const DEF_LABELS = ['Électro & chill', 'Rock, groove, jazz & reggae', 'Franco · Sans pub & campus', 'Franco · Assos & indés'];
-let st = get('rw-stations7', null);
+const DEF_LABELS = ['Électro & chill', 'Rock, groove, jazz & reggae', 'Franco · Sans pub & campus', 'Franco · Assos & indés', 'GTA · Los Santos', 'GTA · Vice City', 'GTA · San Andreas'];
+let st = get('rw-stations8', null);
 if (!Array.isArray(st) || !st.length) st = DEF.map(x => ({...x}));
 st.forEach(s => { if (!(s.w >= 0)) s.w = 0; });
-let labels = get('rw-labels7', null);
+let labels = get('rw-labels8', null);
 if (!Array.isArray(labels) || !labels.length) labels = DEF_LABELS.slice();
-const saveSt = () => { put('rw-stations7', st); put('rw-labels7', labels); };
+const saveSt = () => { put('rw-stations8', st); put('rw-labels8', labels); };
 let cur = 0, hi = 0, state = 'idle', title = '', lastOn = get('rw-last', 1), vol = get('rw-vol', 0.8);
 const list = () => [OFF, ...st];
 
