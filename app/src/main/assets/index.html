@@ -225,9 +225,17 @@ const DEF = [
   {w:2, n:'CISM 89.3', g:'Campus · Montréal', t:'CISM', c:'#c62828', u:'https://stream03.ustream.ca/cism128.mp3', alt:'http://stream03.ustream.ca:8000/cism128.mp3'},
   {w:2, n:'Radio Campus Bruxelles', g:'Campus · ULB 92.1', t:'RCB', c:'#00838f', u:'http://streamer.radiocampus.be/stream.mp3'},
   {w:2, n:'Le Mellotron', g:'Soul, hip-hop, jazz · Paris', t:'MELL', c:'#6d4c41', u:'https://listen.radioking.com/radio/477719/stream/534044'},
+  {w:2, n:'Radio Campus Lille', g:'Campus, sans pub · Lille', t:'RCL', c:'#1e88e5', u:'http://broadcast.infomaniak.ch/radiocampuslille-128.mp3', alt:'http://broadcast.infomaniak.ch/radiocampuslille-96.aac'},
+  {w:2, n:'SUN Le Son Unique', g:'Associative, sans pub · Nantes', t:'SUN', c:'#fbc02d', u:'http://diffusion.lafrap.fr/sunhd.mp3', alt:'http://80.82.229.202/sunhd.mp3'},
   /* Roue 4 · Francophones : assos & indés */
   {w:3, n:'Aligre FM', g:'Associative · Paris', t:'ALIG', c:'#5e35b1', u:'http://sv3.vestaradio.com:9468/;stream.mp3'},
-  {w:3, n:'Kiosk Radio', g:'Indé · Bruxelles', t:'KIOS', c:'#f9a825', u:'https://kioskradiobxl.out.airtime.pro/kioskradiobxl_b'}
+  {w:3, n:'Kiosk Radio', g:'Indé · Bruxelles', t:'KIOS', c:'#f9a825', u:'https://kioskradiobxl.out.airtime.pro/kioskradiobxl_b'},
+  {w:3, n:'Jet FM', g:'Associative · Nantes 91.2', t:'JET', c:'#e53935', u:'http://jetfm.fr/live'},
+  {w:3, n:'Canal B', g:'Radio libre · Rennes 94', t:'CANB', c:'#00897b', u:'http://stream.levillage.org/canalb', alt:'http://stream.levillage.org/canalb?'},
+  {w:3, n:'La Patate Douce', g:'Disco-funk, afro-soul, house', t:'PAT', c:'#ff7043', u:'https://listen.radioking.com/radio/285742/stream/472984'},
+  {w:3, n:'FIP Jazz', g:'Jazz, sans pub', t:'FIPJ', c:'#283593', u:'http://icecast.radiofrance.fr/fipjazz-hifi.aac', alt:'https://icecast.radiofrance.fr/fipjazz-midfi.mp3'},
+  {w:3, n:'RKS', g:"L'esprit grenoblois · 97.0", t:'RKS', c:'#0f7c8c', u:'http://rocket.streamradio.fr:8024/stream', alt:'https://vps.cbad.fr/rks.dab'},
+  {w:3, n:'Radio Sainte-Baume', g:'Pop, hits · Var 88.9', t:'RSB', c:'#e2462f', u:''}
 ];
 const COLORS = ['#ff7a3d','#7b2d8e','#e0a100','#0f7c8c','#e2462f','#1565c0','#2e7d32','#d81b60'];
 const OFF = {n:'Radio coupée', g:'Silence', t:'OFF', c:'#3a4450', u:''};
@@ -237,12 +245,12 @@ const get = (k, d) => { try { const v = localStorage.getItem(k); return v === nu
 const put = (k, v) => { try { localStorage.setItem(k, JSON.stringify(v)); } catch (e) {} };
 
 const DEF_LABELS = ['Électro & chill', 'Rock, groove, jazz & reggae', 'Franco · Sans pub & campus', 'Franco · Assos & indés'];
-let st = get('rw-stations6', null);
+let st = get('rw-stations7', null);
 if (!Array.isArray(st) || !st.length) st = DEF.map(x => ({...x}));
 st.forEach(s => { if (!(s.w >= 0)) s.w = 0; });
-let labels = get('rw-labels6', null);
+let labels = get('rw-labels7', null);
 if (!Array.isArray(labels) || !labels.length) labels = DEF_LABELS.slice();
-const saveSt = () => { put('rw-stations6', st); put('rw-labels6', labels); };
+const saveSt = () => { put('rw-stations7', st); put('rw-labels7', labels); };
 let cur = 0, hi = 0, state = 'idle', title = '', lastOn = get('rw-last', 1), vol = get('rw-vol', 0.8);
 const list = () => [OFF, ...st];
 
