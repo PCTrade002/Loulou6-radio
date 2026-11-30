@@ -220,8 +220,6 @@ const DEF = [
   {w:1, n:'SomaFM Heavyweight Reggae', g:'Reggae roots', t:'SOMA', c:'#00695c', u:'https://ice5.somafm.com/reggae-256-mp3', alt:'http://ice5.somafm.com/reggae-256-mp3'},
   /* Roue 3 · Francophones : sans pub & campus */
   {w:2, n:'FIP', g:'Éclectique, sans pub', t:'FIP', c:'#e2007a', u:'https://icecast.radiofrance.fr/fip-midfi.mp3', alt:'https://icecast.radiofrance.fr/fip-hifi.aac'},
-  {w:2, n:'Couleur 3', g:'Rock, alternatif · Suisse', t:'C3', c:'#ef6c00', u:'https://stream.srg-ssr.ch/m/couleur3/mp3_128', alt:'http://stream.srg-ssr.ch/m/couleur3/mp3_128'},
-  {w:2, n:'Radio Meuh', g:'Électro, groove', t:'MEUH', c:'#e0a100', u:'http://radiomeuh.ice.infomaniak.ch/radiomeuh-128.mp3', alt:'https://radiomeuh2.ice.infomaniak.ch/radiomeuh2-128.mp3'},
   {w:2, n:'Radio Campus Paris', g:'Campus · Paris', t:'RCP', c:'#3949ab', u:'http://stream.radiocampusparis.org:8000/stream_rcp', alt:'http://www.radiocampusparis.org/stream/'},
   {w:2, n:'Radio Grenouille', g:'Culturelle & campus · Marseille', t:'GREN', c:'#43a047', u:'http://live.radiogrenouille.com/live'},
   {w:2, n:'CISM 89.3', g:'Campus · Montréal', t:'CISM', c:'#c62828', u:'https://stream03.ustream.ca/cism128.mp3', alt:'http://stream03.ustream.ca:8000/cism128.mp3'},
@@ -229,10 +227,7 @@ const DEF = [
   {w:2, n:'Le Mellotron', g:'Soul, hip-hop, jazz · Paris', t:'MELL', c:'#6d4c41', u:'https://listen.radioking.com/radio/477719/stream/534044'},
   /* Roue 4 · Francophones : assos & indés */
   {w:3, n:'Aligre FM', g:'Associative · Paris', t:'ALIG', c:'#5e35b1', u:'http://sv3.vestaradio.com:9468/;stream.mp3'},
-  {w:3, n:'LYL Radio', g:'Indé · Lyon', t:'LYL', c:'#6a4bc4', u:'https://icecast.lyl.live/live'},
-  {w:3, n:"Prun'", g:'Radio étudiante · Nantes', t:'PRUN', c:'#8e24aa', u:'https://www.prun.net/stream'},
-  {w:3, n:'Kiosk Radio', g:'Indé · Bruxelles', t:'KIOS', c:'#f9a825', u:'https://kioskradiobxl.out.airtime.pro/kioskradiobxl_b'},
-  {w:3, n:'Station Station', g:'Club, indé', t:'STST', c:'#455a64', u:'https://libretime.stationstation.fr/main'}
+  {w:3, n:'Kiosk Radio', g:'Indé · Bruxelles', t:'KIOS', c:'#f9a825', u:'https://kioskradiobxl.out.airtime.pro/kioskradiobxl_b'}
 ];
 const COLORS = ['#ff7a3d','#7b2d8e','#e0a100','#0f7c8c','#e2462f','#1565c0','#2e7d32','#d81b60'];
 const OFF = {n:'Radio coupée', g:'Silence', t:'OFF', c:'#3a4450', u:''};
@@ -242,12 +237,12 @@ const get = (k, d) => { try { const v = localStorage.getItem(k); return v === nu
 const put = (k, v) => { try { localStorage.setItem(k, JSON.stringify(v)); } catch (e) {} };
 
 const DEF_LABELS = ['Électro & chill', 'Rock, groove, jazz & reggae', 'Franco · Sans pub & campus', 'Franco · Assos & indés'];
-let st = get('rw-stations5', null);
+let st = get('rw-stations6', null);
 if (!Array.isArray(st) || !st.length) st = DEF.map(x => ({...x}));
 st.forEach(s => { if (!(s.w >= 0)) s.w = 0; });
-let labels = get('rw-labels5', null);
+let labels = get('rw-labels6', null);
 if (!Array.isArray(labels) || !labels.length) labels = DEF_LABELS.slice();
-const saveSt = () => { put('rw-stations5', st); put('rw-labels5', labels); };
+const saveSt = () => { put('rw-stations6', st); put('rw-labels6', labels); };
 let cur = 0, hi = 0, state = 'idle', title = '', lastOn = get('rw-last', 1), vol = get('rw-vol', 0.8);
 const list = () => [OFF, ...st];
 
