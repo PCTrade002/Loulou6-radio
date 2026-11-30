@@ -6,6 +6,8 @@ import android.os.Handler
 import android.os.Looper
 import androidx.media3.common.AudioAttributes
 import androidx.media3.common.C
+import androidx.media3.common.MediaItem
+import androidx.media3.common.MediaMetadata
 import androidx.media3.common.util.UnstableApi
 import androidx.media3.datasource.DefaultDataSource
 import androidx.media3.datasource.DefaultHttpDataSource
@@ -31,7 +33,73 @@ class RadioService : MediaSessionService() {
         }
     }
 
+    /* ---------- mode aléatoire : change de station toutes les N minutes, avec un jingle ---------- */
+    private class St(val u: String, val n: String, val g: String)
+    private var shuffleList: List<St> = emptyList()
+    private var shuffleMs = 0L
+    private var shuffleAt = 0L
+    private var prevUrl = ""
+    private val shuffleRunnable = object : Runnable {
+        override fun run() {
+            val p = session?.player
+            // On ne change que si la radio joue (pas après un arrêt ou l'arrêt automatique)
+            if (p != null && p.playWhenReady && shuffleList.size > 1) {
+                val now = p.currentMediaItem?.mediaId.orEmpty()
+                val pool = shuffleList.filter { it.u != now && it.u != prevUrl }.ifEmpty { shuffleList.filter { it.u != now } }
+                if (pool.isNotEmpty()) {
+                    val next = pool.random()
+                    if (now.isNotEmpty() && now != JINGLE) prevUrl = now
+                    val jingle = MediaItem.Builder()
+                        .setUri("asset:///jingle.wav")
+                        .setMediaId(JINGLE)
+                        .setMediaMetadata(MediaMetadata.Builder().setTitle("Changement de station…").setArtist(next.n).build())
+                        .build()
+                    val item = MediaItem.Builder()
+                        .setUri(next.u)
+                        .setMediaId(next.u)
+                        .setMediaMetadata(MediaMetadata.Builder().setTitle(next.n).setArtist(next.g).build())
+                        .build()
+                    p.setMediaItems(listOf(jingle, item))
+                    p.prepare()
+                    p.play()
+                }
+            }
+            schedule()
+        }
+    }
+
+    private fun schedule() {
+        handler.removeCallbacks(shuffleRunnable)
+        if (shuffleMs > 0) {
+            shuffleAt = System.currentTimeMillis() + shuffleMs
+            handler.postDelayed(shuffleRunnable, shuffleMs)
+        } else shuffleAt = 0L
+    }
+
+    /** Mode aléatoire toutes les [minutes] minutes (0 = arrêt) parmi [stations] (tableau JSON {u, n, g}). */
+    fun setShuffle(minutes: Int, stations: String) {
+        shuffleList = try {
+            val a = org.json.JSONArray(stations)
+            (0 until a.length()).map { a.getJSONObject(it) }
+                .filter { it.optString("u").isNotEmpty() }
+                .map { St(it.optString("u"), it.optString("n"), it.optString("g")) }
+        } catch (e: Exception) { emptyList() }
+        shuffleMs = if (minutes > 0) minutes * 60_000L else 0L
+        schedule()
+    }
+
+    /** Choix manuel d'une station : le compte à rebours repart de zéro. */
+    fun shuffleTouch(url: String) {
+        val now = session?.player?.currentMediaItem?.mediaId.orEmpty()
+        if (now.isNotEmpty() && now != JINGLE && now != url) prevUrl = now
+        if (shuffleMs > 0) schedule()
+    }
+
+    fun shuffleLeft(): Long = if (shuffleAt > 0) maxOf(0L, shuffleAt - System.currentTimeMillis()) else 0L
+
     companion object {
+        const val JINGLE = "jingle"
+
         var instance: RadioService? = null
             private set
     }
@@ -87,6 +155,7 @@ class RadioService : MediaSessionService() {
 
     override fun onDestroy() {
         handler.removeCallbacks(sleepRunnable)
+        handler.removeCallbacks(shuffleRunnable)
         instance = null
         session?.run {
             player.release()

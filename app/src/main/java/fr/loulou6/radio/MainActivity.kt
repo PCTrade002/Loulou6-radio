@@ -71,6 +71,7 @@ class MainActivity : ComponentActivity() {
             pushState()
         }
         override fun onMediaMetadataChanged(mediaMetadata: MediaMetadata) = pushTitle(mediaMetadata)
+        override fun onMediaItemTransition(mediaItem: MediaItem?, reason: Int) = pushStation()
     }
 
     @SuppressLint("SetJavaScriptEnabled")
@@ -140,10 +141,22 @@ class MainActivity : ComponentActivity() {
             pending = null
             pushState()
             pushTitle(c.mediaMetadata)
+            pushStation()
         }, ContextCompat.getMainExecutor(this))
     }
 
     private fun js(code: String) = runOnUiThread { web.evaluateJavascript(code, null) }
+
+    /** Station en cours côté lecteur (changée par le mode aléatoire, ou déjà en lecture à l'ouverture). */
+    private fun pushStation() {
+        val c = controller ?: return
+        val id = c.currentMediaItem?.mediaId.orEmpty()
+        if (id.isNotEmpty() && id != RadioService.JINGLE) {
+            stationName = c.currentMediaItem?.mediaMetadata?.title?.toString().orEmpty()
+            lastError = false
+        }
+        js("window.onNativeStation && onNativeStation(${JSONObject.quote(id)})")
+    }
 
     private fun pushState() {
         val c = controller ?: return
@@ -170,6 +183,7 @@ class MainActivity : ComponentActivity() {
         @JavascriptInterface
         fun play(url: String, name: String, genre: String) = runOnUiThread {
             val action: () -> Unit = {
+                RadioService.instance?.shuffleTouch(url)
                 controller?.let { c ->
                     if (c.currentMediaItem?.mediaId == url && c.playWhenReady) {
                         // Déjà en lecture (appli rouverte pendant que la radio tourne) : on ne relance pas.
@@ -219,6 +233,14 @@ class MainActivity : ComponentActivity() {
 
         @JavascriptInterface
         fun sleepLeft(): Double = (RadioService.instance?.sleepLeft() ?: 0L).toDouble()
+
+        @JavascriptInterface
+        fun setShuffle(minutes: Int, stations: String) = runOnUiThread {
+            RadioService.instance?.setShuffle(minutes, stations)
+        }
+
+        @JavascriptInterface
+        fun shuffleLeft(): Double = (RadioService.instance?.shuffleLeft() ?: 0L).toDouble()
 
         /** Renvoie vrai une seule fois, au lancement de l'appli, pour jouer l'animation d'ouverture. */
         @JavascriptInterface
