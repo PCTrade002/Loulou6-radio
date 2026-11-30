@@ -64,6 +64,12 @@ h2.sec{margin:6px 0 10px;font-size:15px;font-weight:700;color:#ff9b6a}
 .wrow .in{flex:1;height:44px}
 .wnum{flex:none;width:26px;font-weight:700;color:#9fb1c2;text-align:center}
 select.in{appearance:auto}
+.badge{position:relative;overflow:hidden}
+.badge img{position:absolute;inset:0;width:100%;height:100%;object-fit:contain;background:#fff;opacity:0}
+.badge img.ok{opacity:1}
+.seg{display:flex;gap:8px;margin-bottom:4px}
+.seg button{flex:1;height:44px;border-radius:22px;border:1px solid #2d4660;background:transparent;color:#fff;font:inherit;font-weight:600;cursor:pointer}
+.seg button[aria-pressed=true]{background:#fff;color:#0d1b2a;border-color:#fff}
 .grp{padding:12px 14px 6px;background:#0d1b2a;font-size:12px;font-weight:700;color:#ff9b6a}
 .wheel{position:relative;width:min(92vw,46vh);aspect-ratio:1;touch-action:none}
 .wheel svg{position:absolute;inset:0;width:100%;height:100%;overflow:visible}
@@ -181,7 +187,10 @@ label{display:flex;flex-direction:column;gap:6px;font-size:13px;color:#c5d2de}
 <button class="link" id="photoDel">Retirer ma photo</button>
 </div>
 <p class="msg" id="bgMsg" role="status"></p>
-<h2 class="sec">Mes roues</h2>
+<h2 class="sec">Pastilles des radios</h2>
+<div class="seg" id="seg"><button data-m="color">Couleur & sigle</button><button data-m="logo">Logo</button></div>
+<button class="link" id="relogo">Rechercher à nouveau les logos</button>
+<h2 class="sec" style="margin-top:12px">Mes roues</h2>
 <div id="wheels"></div>
 <button class="link" id="addWheel">+ Ajouter une roue</button>
 <h2 class="sec" style="margin-top:16px">Mes stations</h2>
@@ -192,6 +201,7 @@ label{display:flex;flex-direction:column;gap:6px;font-size:13px;color:#c5d2de}
 <label>Style (facultatif)<input class="in" id="fg" maxlength="40"></label>
 <label>Sigle sur la roue (4 lettres max)<input class="in" id="ft" maxlength="4"></label>
 <label>Adresse du flux (mp3, aac, m3u8)<input class="in" id="fu" type="url" inputmode="url" placeholder="https://…/stream.mp3"></label>
+<label>Logo : adresse d'une image (facultatif)<input class="in" id="flogo" type="url" inputmode="url" placeholder="https://…/logo.png"></label>
 <label>Titre en cours via une API (facultatif)<input class="in" id="fnp" type="url" inputmode="url" placeholder="https://api.radioking.io/widget/radio/…/track/current?format=text"></label>
 <label>Roue<select class="in" id="fw"></select></label>
 <div class="hint">Sur le site de la radio : appui long sur le bouton du lecteur ou le lien « écouter » → copier l'adresse du lien.</div>
@@ -365,6 +375,39 @@ function noise() {
 }
 function tick() { try { if (NATIVE) NATIVE.tick(); else if (navigator.vibrate) navigator.vibrate(12); } catch (e) {} }
 
+/* ---------- logos ---------- */
+let badgeMode = get('rw-badge', 'color'), logoCache = get('rw-logos', {});
+const lookQ = []; let lookBusy = false;
+const hostOf = u => { try { return new URL(u).host.replace(/^www\./, ''); } catch (e) { return ''; } };
+function logoOf(s) {
+  if (badgeMode !== 'logo' || !s || !s.u && !s.logo) return '';
+  if (s.logo) return s.logo;
+  if (s.n in logoCache) return logoCache[s.n];
+  if (!lookQ.includes(s)) { lookQ.push(s); setTimeout(runLook, 0); }
+  return '';
+}
+/* Annuaire public Radio Browser : on prend la station dont le flux correspond, sinon celle au nom identique */
+function runLook() {
+  if (lookBusy || !lookQ.length) return;
+  lookBusy = true;
+  const s = lookQ.shift();
+  const url = 'https://de1.api.radio-browser.info/json/stations/search?limit=15&hidebroken=true&order=votes&reverse=true&name=' + encodeURIComponent(s.n);
+  httpGet(url, body => {
+    let fav = '';
+    try {
+      const arr = JSON.parse(body) || [], hs = [hostOf(s.u), hostOf(s.alt || '')].filter(Boolean);
+      const m = arr.find(r => r.favicon && hs.some(x => hostOf(r.url_resolved || '') === x || hostOf(r.url || '') === x))
+        || arr.find(r => r.favicon && String(r.name).trim().toLowerCase() === s.n.toLowerCase());
+      fav = m ? m.favicon : '';
+    } catch (e) {}
+    logoCache[s.n] = fav; put('rw-logos', logoCache);
+    lookBusy = false;
+    if (fav) { draw(); if (typeof panel !== 'undefined' && panel.classList.contains('open')) renderList(); }
+    runLook();
+  });
+}
+const badgeHtml = s => { const l = logoOf(s); return esc(s.t) + (l ? `<img src="${esc(l)}" alt="" onload="this.classList.add('ok')" onerror="this.remove()">` : ''); };
+
 /* ---------- roue ---------- */
 const svg = $('wsvg'), C = 175, R = 128;
 const PER = 8;
@@ -388,6 +431,7 @@ function draw() {
       + (on ? `<circle r="${(r + 6).toFixed(1)}" fill="rgba(255,122,61,.28)" stroke="#ff7a3d" stroke-width="3"/>` : '')
       + `<circle r="${r.toFixed(1)}" fill="${esc(s.c)}" stroke="rgba(255,255,255,.55)" stroke-width="2"/>`
       + `<text text-anchor="middle" dominant-baseline="central" font-family="Anton,Impact,sans-serif" font-size="${fs.toFixed(1)}" fill="#fff">${esc(s.t)}</text>`
+      + (logoOf(s) ? `<clipPath id="cp${g}"><circle r="${(r - 1).toFixed(1)}"/></clipPath><circle r="${(r - 1).toFixed(1)}" fill="#fff" opacity="0"/><image href="${esc(logoOf(s))}" x="${(-r * .8).toFixed(1)}" y="${(-r * .8).toFixed(1)}" width="${(r * 1.6).toFixed(1)}" height="${(r * 1.6).toFixed(1)}" clip-path="url(#cp${g})" preserveAspectRatio="xMidYMid meet" opacity="0" onload="this.setAttribute('opacity',1);this.previousElementSibling.setAttribute('opacity',1)" onerror="this.remove()"/>` : '')
       + (g === cur && g && state === 'playing' ? `<circle cx="${(r * .72).toFixed(1)}" cy="${(-r * .72).toFixed(1)}" r="5" fill="#ff7a3d" stroke="#0d1b2a" stroke-width="2"/>` : '')
       + `</g>`;
   });
@@ -413,7 +457,7 @@ function info() {
   $('cname').textContent = hi ? s.n : wname(page);
   $('cgenre').textContent = hi ? s.g || '' : '';
   $('cstat').textContent = !hi ? (pages() > 1 ? 'Glisse ou change de roue' : 'Glisse sur la roue') : hi !== cur ? 'Relâche pour écouter' : (cur ? STATUS[state] || '' : '');
-  const b = $('pbadge'); b.textContent = p.t; b.style.background = p.c;
+  const b = $('pbadge'); b.innerHTML = cur ? badgeHtml(p) : esc(p.t); b.style.background = p.c;
   let song, artist;
   if (!cur) { song = 'Radio coupée'; artist = 'Glisse le doigt sur la roue pour choisir'; $('now').textContent = 'Radio coupée'; }
   else {
@@ -516,7 +560,7 @@ function renderList() {
     idx.forEach((i, k) => {
       const s = st[i];
       out += `<div class="it">
-<div class="badge" style="background:${esc(s.c)}">${esc(s.t)}</div>
+<div class="badge" style="background:${esc(s.c)}">${badgeHtml(s)}</div>
 <div class="grow"><div class="n">${esc(s.n)}</div><div class="g${s.u ? '' : ' warn'}">${s.u ? esc(s.g || s.u) : 'Flux à renseigner'}</div></div>
 <button class="ib" data-act="up" data-i="${i}" aria-label="Monter ${esc(s.n)}"${k ? '' : ' disabled style="opacity:.25"'}>${up}</button>
 <button class="ib" data-act="down" data-i="${i}" aria-label="Descendre ${esc(s.n)}"${k < idx.length - 1 ? '' : ' disabled style="opacity:.25"'}>${dn}</button>
@@ -535,7 +579,7 @@ function fillForm(i) {
   editing = i;
   const s = i >= 0 ? st[i] : {n:'', g:'', t:'', u:'', c:COLORS[st.length % COLORS.length]};
   $('ftitle').textContent = i >= 0 ? 'Modifier ' + s.n : 'Nouvelle station';
-  $('fn').value = s.n; $('fg').value = s.g || ''; $('ft').value = s.t; $('fu').value = s.u; $('fnp').value = s.np || '';
+  $('fn').value = s.n; $('fg').value = s.g || ''; $('ft').value = s.t; $('fu').value = s.u; $('fnp').value = s.np || ''; $('flogo').value = s.logo || '';
   let w = i >= 0 ? s.w : page;
   if (i < 0 && countIn(w) >= PER) { const f = labels.findIndex((l, p) => countIn(p) < PER); w = f >= 0 ? f : w; }
   $('fw').innerHTML = labels.map((l, p) => { const n = countIn(p, i); return `<option value="${p}"${p === w ? ' selected' : ''}${n >= PER ? ' disabled' : ''}>${esc(l)} (${n}/${PER})</option>`; }).join('');
@@ -546,6 +590,10 @@ function openPanel() { renderList(); fillForm(-1); panel.classList.add('open'); 
 function closePanel() { panel.classList.remove('open'); }
 window.onBack = () => { if (sheet.classList.contains('open')) { closeSheet(); return true; } if (panel.classList.contains('open')) { closePanel(); return true; } return false; };
 $('openSt').addEventListener('click', openPanel);
+function renderSeg() { document.querySelectorAll('#seg button').forEach(b => b.setAttribute('aria-pressed', b.dataset.m === badgeMode)); }
+$('seg').addEventListener('click', e => { const b = e.target.closest('button'); if (!b) return; badgeMode = b.dataset.m; put('rw-badge', badgeMode); renderSeg(); draw(); renderList(); });
+$('relogo').addEventListener('click', () => { logoCache = {}; put('rw-logos', logoCache); draw(); renderList(); });
+renderSeg();
 $('closeSt').addEventListener('click', closePanel);
 $('sw').addEventListener('click', e => { const b = e.target.closest('button'); if (!b) return; color = b.dataset.c; renderSw(); });
 $('fn').addEventListener('input', () => { if (editing < 0) $('ft').value = sigle($('fn').value); });
@@ -595,6 +643,7 @@ $('form').addEventListener('submit', e => {
   if (countIn(w, editing) >= PER) { $('fmsg').textContent = 'Cette roue est pleine (8 stations). Choisis-en une autre ou ajoute une roue.'; return; }
   const s = {w, n, g:$('fg').value.trim(), t:($('ft').value.trim() || sigle(n)).toUpperCase().slice(0, 4), u:$('fu').value.trim(), c:color};
   const np = $('fnp').value.trim(); if (np) s.np = np;
+  const lg = $('flogo').value.trim(); if (lg) s.logo = lg;
   if (editing >= 0) {
     const was = st[editing]; if (was.u === s.u && was.alt) s.alt = was.alt; st[editing] = s;
     if (editing + 1 === cur && was.u !== s.u) { state = 'idle'; cur = 0; page = pageOf(editing + 1); tune(editing + 1); }
