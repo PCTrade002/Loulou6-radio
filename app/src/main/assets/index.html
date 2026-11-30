@@ -218,8 +218,8 @@ const DEF = [
   {w:1, n:'Radio Rennes', g:'Rock, jazz, blues, celtique, world · 100.8', t:'RENN', c:'#283593', u:'http://stream4.vestaradio.com/RADIORENNES'},
   {w:1, n:'OÜI FM Alternatif', g:'Rock alternatif, métal', t:'OUI', c:'#c62828', u:'http://ouifm2.ice.infomaniak.ch/ouifm2.mp3', alt:'http://alternatif.stream.ouifm.fr/ouifm2.mp3'},
   {w:1, n:'Couleur 3', g:'Rock, alternatif · Suisse', t:'C3', c:'#ef6c00', u:'https://stream.srg-ssr.ch/m/couleur3/mp3_128', alt:'http://stream.srg-ssr.ch/m/couleur3/mp3_128'},
-  {w:1, n:'TSF Jazz', g:'Jazz', t:'TSF', c:'#283593', u:'http://tsfjazz.ice.infomaniak.ch/tsfjazz-high.mp3', alt:'https://tsfjazz.ice.infomaniak.ch/tsfjazz-high.mp3'},
-  {w:1, n:'Jazz Radio Blues', g:'Blues', t:'BLUE', c:'#1565c0', u:'http://jazzblues.ice.infomaniak.ch/jazzblues-high.mp3', alt:'https://jazzblues.ice.infomaniak.ch/jazzblues-high.mp3'},
+  {w:1, n:'Canal B', g:'Radio libre · Rennes 94', t:'CANB', c:'#00897b', u:'http://stream.levillage.org/canalb', alt:'http://stream.levillage.org/canalb?'},
+  {w:1, n:'Radio Grenouille', g:'Culturelle & campus · Marseille', t:'GREN', c:'#43a047', u:'http://live.radiogrenouille.com/live'},
   /* Roue 3 · GTA Los Santos */
   {w:2, n:'Worldwide FM', g:'Éclectique, jazz, soul · ≈ WorldWide FM', t:'WWFM', c:'#212121', u:'https://worldwide-fm.radiocult.fm/stream'},
   {w:2, n:'dublab', g:'Beats, électro L.A. · ≈ FlyLo FM', t:'DUB', c:'#7cb342', u:'http://dublab.out.airtime.pro:8000/dublab_a'},
@@ -254,13 +254,13 @@ const esc = s => String(s).replace(/[&<>"']/g, ch => ({'&':'&amp;','<':'&lt;','>
 const get = (k, d) => { try { const v = localStorage.getItem(k); return v === null ? d : JSON.parse(v); } catch (e) { return d; } };
 const put = (k, v) => { try { localStorage.setItem(k, JSON.stringify(v)); } catch (e) {} };
 
-const DEF_LABELS = ['Électro & groove', 'Rock, jazz & radios locales', 'GTA · Los Santos', 'GTA · Vice City', 'GTA · San Andreas'];
-let st = get('rw-stations10', null);
+const DEF_LABELS = ['Électro & groove', 'Rock & radios locales', 'GTA · Los Santos', 'GTA · Vice City', 'GTA · San Andreas'];
+let st = get('rw-stations11', null);
 if (!Array.isArray(st) || !st.length) st = DEF.map(x => ({...x}));
 st.forEach(s => { if (!(s.w >= 0)) s.w = 0; });
-let labels = get('rw-labels10', null);
+let labels = get('rw-labels11', null);
 if (!Array.isArray(labels) || !labels.length) labels = DEF_LABELS.slice();
-const saveSt = () => { put('rw-stations10', st); put('rw-labels10', labels); };
+const saveSt = () => { put('rw-stations11', st); put('rw-labels11', labels); };
 let cur = 0, hi = 0, state = 'idle', title = '', lastOn = get('rw-last', 1), vol = get('rw-vol', 0.8);
 const list = () => [OFF, ...st];
 
