@@ -272,7 +272,7 @@ const DEF = [
   {w:2, n:'Radio Woodstock', g:'Classic rock · ≈ Los Santos Rock Radio', t:'WOOD', c:'#8d6e63', u:'https://stream.revma.ihrhls.com/zc7332', d:'radiowoodstock.com'},
   {w:2, n:'Real Punk Radio', g:'Punk · ≈ Channel X', t:'PUNK', c:'#d32f2f', u:'http://149.56.155.73:8080/stream', d:'realpunkradio.com'},
   {w:2, n:'TEKnival Radio', g:'Techno · ≈ Los Santos Underground', t:'TEK', c:'#37474f', u:'https://listen.teknivalradio.com/listen/teknivalradio/radio.mp3', d:'teknivalradio.com'},
-  {w:2, n:'Radio Nopal', g:'Communautaire mexicaine · ≈ East Los FM', t:'NOPL', c:'#2e7d32', u:'https://radio.mensajito.mx/nopalA'},
+  {w:2, n:'Latina', g:'Salsa, reggaeton, bachata · ≈ East Los FM', t:'LAT', c:'#2e7d32', u:'https://start-latina.ice.infomaniak.ch/start-latina-high.mp3', alt:'http://broadcast.infomaniak.ch/start-latina-high.mp3', d:'latina.fr'},
   {w:2, n:'Funky Radio', g:'Soul, funk · ≈ The Lowdown 91.1', t:'FUNK', c:'#ef6c00', u:'https://funkyradio.streamingmedia.it/play.mp3'},
   /* Roue 4 · GTA Vice City */
   {w:3, n:'Yacht Rock Miami', g:'Soft rock, ballades · ≈ Emotion 98.3', t:'YACH', c:'#00acc1', u:'https://usa20.fastcast4u.com:4100/1753014835'},
@@ -303,6 +303,9 @@ const DEF_LABELS = ['Électro & groove', 'Rock & radios locales', 'GTA · Los Sa
 let st = get('rw-stations13', null);
 if (!Array.isArray(st) || !st.length) st = DEF.map(x => ({...x}));
 st.forEach(s => { if (!(s.w >= 0)) s.w = 0; });
+/* Radio Nopal ne fonctionne plus : remplacée par Latina, sans toucher aux autres stations */
+{ const k = st.findIndex(s => s.n === 'Radio Nopal'), nw = DEF.find(s => s.n === 'Latina');
+  if (k >= 0 && nw) { st[k] = {...nw, w: st[k].w}; put('rw-stations13', st); } }
 let labels = get('rw-labels13', null);
 if (!Array.isArray(labels) || !labels.length) labels = DEF_LABELS.slice();
 const saveSt = () => { put('rw-stations13', st); put('rw-labels13', labels); };
