@@ -192,6 +192,7 @@ label{display:flex;flex-direction:column;gap:6px;font-size:13px;color:#c5d2de}
 <label>Style (facultatif)<input class="in" id="fg" maxlength="40"></label>
 <label>Sigle sur la roue (4 lettres max)<input class="in" id="ft" maxlength="4"></label>
 <label>Adresse du flux (mp3, aac, m3u8)<input class="in" id="fu" type="url" inputmode="url" placeholder="https://…/stream.mp3"></label>
+<label>Titre en cours via une API (facultatif)<input class="in" id="fnp" type="url" inputmode="url" placeholder="https://api.radioking.io/widget/radio/…/track/current?format=text"></label>
 <label>Roue<select class="in" id="fw"></select></label>
 <div class="hint">Sur le site de la radio : appui long sur le bouton du lecteur ou le lien « écouter » → copier l'adresse du lien.</div>
 <div><div style="font-size:13px;color:#c5d2de;margin-bottom:8px">Couleur</div><div class="sw" id="sw"></div></div>
@@ -211,14 +212,14 @@ const DEF = [
   {w:0, n:'Radio Nova', g:'Éclectique, groove', t:'NOVA', c:'#d81b60', u:'https://novazz.ice.infomaniak.ch/novazz-128.mp3', alt:'http://novazz.ice.infomaniak.ch/novazz-128.mp3'},
   {w:0, n:'Radio Meuh', g:'Électro, groove', t:'MEUH', c:'#e0a100', u:'http://radiomeuh.ice.infomaniak.ch/radiomeuh-128.mp3', alt:'https://radiomeuh2.ice.infomaniak.ch/radiomeuh2-128.mp3'},
   {w:0, n:'BOM Psytrance', g:'Psytrance · 1.FM', t:'PSY', c:'#00897b', u:'https://strm112.1.fm/psytrance_mobile_mp3', alt:'http://strm112.1.fm/psytrance_mobile_mp3'},
-  {w:0, n:'La Patate Douce', g:'Disco-funk, afro-soul, house', t:'PAT', c:'#ff7043', u:'https://listen.radioking.com/radio/285742/stream/472984'},
-  {w:0, n:'Groove Cabane', g:'Funk, soul', t:'GRV', c:'#f4511e', u:'https://listen.radioking.com/radio/314264/stream/361499'},
+  {w:0, n:'La Patate Douce', g:'Disco-funk, afro-soul, house', t:'PAT', c:'#ff7043', u:'https://listen.radioking.com/radio/285742/stream/472984', np:'https://api.radioking.io/widget/radio/la-patate-douce/track/current?format=text'},
+  {w:0, n:'Groove Cabane', g:'Funk, soul', t:'GRV', c:'#f4511e', u:'https://listen.radioking.com/radio/314264/stream/361499', np:'https://api.radioking.io/widget/radio/groove-cabane/track/current?format=text'},
   {w:0, n:'FIP', g:'Éclectique, sans pub', t:'FIP', c:'#e2007a', u:'https://icecast.radiofrance.fr/fip-midfi.mp3', alt:'https://icecast.radiofrance.fr/fip-hifi.aac'},
   {w:0, n:'SomaFM Heavyweight Reggae', g:'Reggae roots', t:'SOMA', c:'#00695c', u:'https://ice5.somafm.com/reggae-256-mp3', alt:'http://ice5.somafm.com/reggae-256-mp3'},
   /* Roue 2 · Rock, jazz & radios locales */
   {w:1, n:'RKS', g:"L'esprit grenoblois · 97.0", t:'RKS', c:'#0f7c8c', u:'http://rocket.streamradio.fr:8024/stream', alt:'https://vps.cbad.fr/rks.dab'},
   {w:1, n:"Prun'", g:'Radio étudiante · Nantes', t:'PRUN', c:'#8e24aa', u:'https://www.prun.net/stream'},
-  {w:1, n:'Radio Sainte-Baume', g:'Pop, hits · Var 88.9', t:'RSB', c:'#e2462f', u:''},
+  {w:1, n:'Radio Sainte-Baume', g:'Pop, hits · Var 88.9', t:'RSB', c:'#e2462f', u:'', np:'https://api.radioking.io/widget/radio/radio-sainte-baume/track/current?format=text'},
   {w:1, n:'Radio Rennes', g:'Rock, jazz, blues, celtique, world · 100.8', t:'RENN', c:'#283593', u:'http://stream4.vestaradio.com/RADIORENNES'},
   {w:1, n:'OÜI FM Alternatif', g:'Rock alternatif, métal', t:'OUI', c:'#c62828', u:'http://ouifm2.ice.infomaniak.ch/ouifm2.mp3', alt:'http://alternatif.stream.ouifm.fr/ouifm2.mp3'},
   {w:1, n:'Couleur 3', g:'Rock, alternatif · Suisse', t:'C3', c:'#ef6c00', u:'https://stream.srg-ssr.ch/m/couleur3/mp3_128', alt:'http://stream.srg-ssr.ch/m/couleur3/mp3_128'},
@@ -237,11 +238,11 @@ const DEF = [
   {w:3, n:'Yacht Rock Miami', g:'Soft rock, ballades · ≈ Emotion 98.3', t:'YACH', c:'#00acc1', u:'https://usa20.fastcast4u.com:4100/1753014835'},
   {w:3, n:'Nightride FM', g:'Synthwave, new wave · ≈ Wave 103', t:'NITE', c:'#8e24aa', u:'https://stream.nightride.fm/nightride.mp3'},
   {w:3, n:'Italoradio.fm', g:'Italo-disco, pop 80s · ≈ Flash FM', t:'ITAL', c:'#e91e63', u:'http://cc6.beheerstream.com:8102/stream'},
-  {w:3, n:'Disco Factory FM', g:'Disco, funk · ≈ Fever 105', t:'DISC', c:'#fdd835', u:'https://s5.radio.co/s253044a7a/listen'},
+  {w:3, n:'Disco Factory FM', g:'Disco, funk · ≈ Fever 105', t:'DISC', c:'#fdd835', u:'https://s5.radio.co/s253044a7a/listen', np:'https://public.radio.co/api/v2/s253044a7a/track/current'},
   {w:3, n:'TotalRock', g:'Hard rock, métal · ≈ V-Rock', t:'ROCK', c:'#424242', u:'https://s3.citrus3.com:8056/stream'},
-  {w:3, n:'Poolsuite FM', g:'Pop ensoleillée · ambiance Miami', t:'POOL', c:'#ff8a65', u:'https://s5.radio.co/sc9cb59935/listen'},
+  {w:3, n:'Poolsuite FM', g:'Pop ensoleillée · ambiance Miami', t:'POOL', c:'#ff8a65', u:'https://s5.radio.co/sc9cb59935/listen', np:'https://public.radio.co/api/v2/sc9cb59935/track/current'},
   {w:3, n:'Synthetic FM', g:'Synthpop · ambiance 80s', t:'SYNT', c:'#5e35b1', u:'https://mediaserv38.live-streams.nl:18040/live'},
-  {w:3, n:'GTA Radio', g:'Morceaux des radios de GTA', t:'GTA', c:'#43a047', u:'https://stream.laut.fm/gta-classics'},
+  {w:3, n:'GTA Radio', g:'Morceaux des radios de GTA', t:'GTA', c:'#43a047', u:'https://stream.laut.fm/gta-classics', np:'https://api.laut.fm/station/gta-classics/current_song'},
   /* Roue 5 · GTA San Andreas */
   {w:4, n:'MRG.fm Planet Hip Hop', g:'Rap · ≈ Radio Los Santos', t:'MRG', c:'#4e342e', u:'http://listen.mrg.fm:8100/stream'},
   {w:4, n:'International Rare Groove', g:'Rare groove, funk · ≈ Master Sounds 98.3', t:'IRG', c:'#bf360c', u:'https://s131.radiolize.com/radio/8110/radio.mp3'},
@@ -259,12 +260,12 @@ const get = (k, d) => { try { const v = localStorage.getItem(k); return v === nu
 const put = (k, v) => { try { localStorage.setItem(k, JSON.stringify(v)); } catch (e) {} };
 
 const DEF_LABELS = ['Électro & groove', 'Rock & radios locales', 'GTA · Los Santos', 'GTA · Vice City', 'GTA · San Andreas'];
-let st = get('rw-stations11', null);
+let st = get('rw-stations12', null);
 if (!Array.isArray(st) || !st.length) st = DEF.map(x => ({...x}));
 st.forEach(s => { if (!(s.w >= 0)) s.w = 0; });
-let labels = get('rw-labels11', null);
+let labels = get('rw-labels12', null);
 if (!Array.isArray(labels) || !labels.length) labels = DEF_LABELS.slice();
-const saveSt = () => { put('rw-stations11', st); put('rw-labels11', labels); };
+const saveSt = () => { put('rw-stations12', st); put('rw-labels12', labels); };
 let cur = 0, hi = 0, state = 'idle', title = '', lastOn = get('rw-last', 1), vol = get('rw-vol', 0.8);
 const list = () => [OFF, ...st];
 
@@ -293,6 +294,7 @@ function playP(s, alt) {
   else { au.src = url; au.play().catch(() => setState('error')); }
 }
 function stopP() {
+  clearTimeout(npTimer);
   if (NATIVE) NATIVE.stop();
   else { au.pause(); au.removeAttribute('src'); au.load(); }
   state = 'idle';
@@ -304,7 +306,44 @@ function setState(s) {
   state = s; draw();
 }
 window.onNativeState = s => setState(s);
-window.onNativeTitle = t => { title = t || ''; info(); };
+let icyTitle = '', npTimer = null, npSeq = 0;
+const npCb = {};
+window.onNativeTitle = t => { icyTitle = t || ''; if (icyTitle) title = icyTitle; info(); };
+window.onHttp = (id, body) => { const f = npCb[id]; delete npCb[id]; if (f) f(body); };
+function httpGet(url, cb) {
+  if (NATIVE && NATIVE.httpGet) { const id = ++npSeq; npCb[id] = cb; NATIVE.httpGet(id, url); }
+  else fetch(url).then(r => r.text()).then(cb).catch(() => cb(''));
+}
+/* Titre en cours publié par la plateforme de la radio (texte « Artiste - Titre » ou JSON) */
+function parseNP(body) {
+  body = (body || '').trim(); if (!body) return '';
+  if (body[0] !== '{' && body[0] !== '[') return body.length < 200 && body.indexOf('<') < 0 ? body : '';
+  try {
+    const j = JSON.parse(body); let artist = '', song = '';
+    const walk = (o, d) => {
+      if (!o || typeof o !== 'object' || d > 4) return;
+      for (const k in o) {
+        const v = o[k], lk = k.toLowerCase();
+        if (typeof v === 'string') {
+          if (!song && (lk === 'title' || lk === 'song' || lk === 'track')) song = v;
+          if (!artist && (lk === 'artist' || lk === 'artist_name' || lk === 'artistname')) artist = v;
+        } else if (v && typeof v === 'object') {
+          if (!artist && lk === 'artist' && typeof v.name === 'string') artist = v.name;
+          walk(v, d + 1);
+        }
+      }
+    };
+    walk(j, 0);
+    return artist && song ? artist + ' - ' + song : song;
+  } catch (e) { return ''; }
+}
+function npPoll() {
+  clearTimeout(npTimer);
+  const s = list()[cur];
+  if (!cur || !s || !s.np || (state !== 'playing' && state !== 'buffering')) return;
+  httpGet(s.np, body => { const t = parseNP(body); if (t && !icyTitle && list()[cur] === s) { title = t; info(); } });
+  npTimer = setTimeout(npPoll, 20000);
+}
 
 /* ---------- grésillement entre deux stations ---------- */
 let ac = null;
@@ -397,13 +436,13 @@ function tune(i) {
   hi = i;
   if (i === cur && (state === 'playing' || state === 'buffering')) { draw(); return; }
   if (i !== cur) noise();
-  cur = i; title = '';
+  cur = i; title = ''; icyTitle = '';
   if (i === 0) stopP();
   else {
     lastOn = i; put('rw-last', i);
     const s = L[i];
     if (!s.u) { if (state !== 'idle') stopP(); state = 'nourl'; }
-    else playP(s);
+    else { playP(s); setTimeout(npPoll, 1500); }
   }
   draw();
 }
@@ -496,7 +535,7 @@ function fillForm(i) {
   editing = i;
   const s = i >= 0 ? st[i] : {n:'', g:'', t:'', u:'', c:COLORS[st.length % COLORS.length]};
   $('ftitle').textContent = i >= 0 ? 'Modifier ' + s.n : 'Nouvelle station';
-  $('fn').value = s.n; $('fg').value = s.g || ''; $('ft').value = s.t; $('fu').value = s.u;
+  $('fn').value = s.n; $('fg').value = s.g || ''; $('ft').value = s.t; $('fu').value = s.u; $('fnp').value = s.np || '';
   let w = i >= 0 ? s.w : page;
   if (i < 0 && countIn(w) >= PER) { const f = labels.findIndex((l, p) => countIn(p) < PER); w = f >= 0 ? f : w; }
   $('fw').innerHTML = labels.map((l, p) => { const n = countIn(p, i); return `<option value="${p}"${p === w ? ' selected' : ''}${n >= PER ? ' disabled' : ''}>${esc(l)} (${n}/${PER})</option>`; }).join('');
@@ -555,6 +594,7 @@ $('form').addEventListener('submit', e => {
   const w = +$('fw').value;
   if (countIn(w, editing) >= PER) { $('fmsg').textContent = 'Cette roue est pleine (8 stations). Choisis-en une autre ou ajoute une roue.'; return; }
   const s = {w, n, g:$('fg').value.trim(), t:($('ft').value.trim() || sigle(n)).toUpperCase().slice(0, 4), u:$('fu').value.trim(), c:color};
+  const np = $('fnp').value.trim(); if (np) s.np = np;
   if (editing >= 0) {
     const was = st[editing]; if (was.u === s.u && was.alt) s.alt = was.alt; st[editing] = s;
     if (editing + 1 === cur && was.u !== s.u) { state = 'idle'; cur = 0; page = pageOf(editing + 1); tune(editing + 1); }

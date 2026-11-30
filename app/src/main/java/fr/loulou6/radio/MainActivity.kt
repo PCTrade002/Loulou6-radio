@@ -220,6 +220,24 @@ class MainActivity : ComponentActivity() {
             ""
         }
 
+        /** Requête HTTP en arrière-plan (titre en cours via l'API d'une plateforme) ; réponse dans onHttp(id, texte). */
+        @JavascriptInterface
+        fun httpGet(id: Int, url: String) {
+            Thread {
+                val body = try {
+                    val c = java.net.URL(url).openConnection() as java.net.HttpURLConnection
+                    c.connectTimeout = 8000
+                    c.readTimeout = 8000
+                    c.instanceFollowRedirects = true
+                    c.setRequestProperty("User-Agent", "Loulou6Radio")
+                    c.inputStream.bufferedReader().use { it.readText().take(20000) }
+                } catch (e: Exception) {
+                    ""
+                }
+                js("window.onHttp && onHttp($id, ${JSONObject.quote(body)})")
+            }.start()
+        }
+
         /** Petite vibration à chaque cran de la roue. */
         @JavascriptInterface
         fun tick() {
