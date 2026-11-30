@@ -344,6 +344,7 @@ const DEF = [
   {w:5, n:'Deeper Shades of House', g:'House · ≈ SF-UR', t:'HOUS', c:'#0277bd', u:'https://andromeda.housejunkie.ca/radio/8000/radio.mp3', d:'housejunkie.ca'},
   {w:5, n:'KEXP', g:'Rock alternatif · ≈ Radio X', t:'KEXP', c:'#c2185b', u:'https://kexp.streamguys1.com/kexp160.aac', d:'kexp.org'},
   {w:5, n:'Radio Caroline', g:'Classic rock · ≈ K-DST', t:'CARO', c:'#6d4c41', u:'http://78.129.202.200:8040/', d:'radiocaroline.co.uk'},
+  {w:5, n:'La Mega 97.9', g:'Salsa, reggaeton, bachata · New York', t:'MEGA', c:'#00897b', u:'https://liveaudio.lamusica.com/NY_WSKQ_icy', d:'lamusica.com'},
   {w:0, n:"L'Autre Radio", g:'Associative · Mayenne 107.9', t:'AUTR', c:'#7b1fa2', u:'http://diffusion.lafrap.fr/lautredirect.mp3', alt:'http://80.82.229.202:8000/lautredirect.mp3', d:'lautreradio.fr'},
   {w:0, n:'Radio Phénix', g:'Radio campus · Caen 92.7', t:'PHNX', c:'#ef6c00', u:'https://live.radio-campus.org:8002/caen.mp3', alt:'http://www.radiocampus.fr/audio/live/radio-phenix', d:'phenix.fm'},
   {w:0, n:'GRRIF', g:'Rock, électro, indie · Suisse', t:'GRRF', c:'#c62828', u:'https://grrif.ice.infomaniak.ch/grrif-high.mp3', alt:'http://grrif.ice.infomaniak.ch/grrif-128.aac', d:'grrif.ch'},
@@ -371,6 +372,11 @@ st.forEach(s => { if (!(s.w >= 0)) s.w = 0; });
     if (k >= 0 && nw) { st[k] = {...nw, w: st[k].w}; ch = true; }
   });
   if (ch) put('rw-stations13', st); }
+/* Ajout de La Mega 97.9 (New York) sur la roue San Andreas, s'il reste de la place. */
+{ const lab = get('rw-labels13', null), m = DEF.find(s => s.n === 'La Mega 97.9');
+  let w = Array.isArray(lab) ? lab.indexOf('GTA · San Andreas') : -1; if (w < 0) w = m.w;
+  if (!get('rw-mega', 0) && !st.some(s => s.n === m.n) && st.filter(s => s.w === w).length < 8) { st.push({...m, w}); put('rw-stations13', st); }
+  put('rw-mega', 1); }
 let labels = get('rw-labels13', null);
 if (!Array.isArray(labels) || !labels.length) labels = DEF_LABELS.slice();
 const saveSt = () => { put('rw-stations13', st); put('rw-labels13', labels); };
