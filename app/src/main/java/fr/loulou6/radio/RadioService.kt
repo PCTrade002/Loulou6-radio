@@ -17,14 +17,19 @@ import androidx.media3.session.MediaSession
 import androidx.media3.session.MediaSessionService
 
 /**
- * Lecture en arrière-plan : le son continue écran éteint,
- * avec les contrôles dans la notification et sur l'écran de verrouillage.
+ * Service de lecture en arrière-plan : le son continue écran éteint, avec les contrôles
+ * dans la notification et sur l'écran de verrouillage (MediaSession).
+ *
+ * Il porte aussi les deux minuteries, pour qu'elles marchent même appli fermée :
+ * l'arrêt automatique ([setSleep]) et le mode aléatoire ([setShuffle]).
+ * L'activité y accède par [instance].
  */
 class RadioService : MediaSessionService() {
 
     private var session: MediaSession? = null
     private val handler = Handler(Looper.getMainLooper())
     private var sleepAt = 0L
+    /** Arrêt automatique : coupe la radio et vide la liste de lecture. */
     private val sleepRunnable = Runnable {
         sleepAt = 0L
         session?.player?.let {
@@ -59,6 +64,7 @@ class RadioService : MediaSessionService() {
                         .setMediaId(next.u)
                         .setMediaMetadata(MediaMetadata.Builder().setTitle(next.n).setArtist(next.g).build())
                         .build()
+                    // Liste de lecture : le jingle (1,5 s) puis la nouvelle radio, enchaînés par ExoPlayer.
                     p.setMediaItems(listOf(jingle, item))
                     p.prepare()
                     p.play()
@@ -99,6 +105,7 @@ class RadioService : MediaSessionService() {
     companion object {
         const val JINGLE = "jingle"
 
+        /** Service en cours (null s'il n'est pas démarré). */
         var instance: RadioService? = null
             private set
     }
@@ -133,8 +140,8 @@ class RadioService : MediaSessionService() {
         val player = ExoPlayer.Builder(this)
             .setMediaSourceFactory(DefaultMediaSourceFactory(DefaultDataSource.Factory(this, http)))
             .setAudioAttributes(attrs, true)
-            .setHandleAudioBecomingNoisy(true)
-            .setWakeMode(C.WAKE_MODE_NETWORK)
+            .setHandleAudioBecomingNoisy(true) // pause si on débranche le casque
+            .setWakeMode(C.WAKE_MODE_NETWORK) // garde le Wi-Fi et le processeur éveillés écran éteint
             .build()
         val openApp = PendingIntent.getActivity(
             this, 0, Intent(this, MainActivity::class.java),
@@ -147,6 +154,7 @@ class RadioService : MediaSessionService() {
 
     override fun onGetSession(controllerInfo: MediaSession.ControllerInfo): MediaSession? = session
 
+    /** Appli balayée des récentes : on s'arrête seulement si rien ne joue. */
     override fun onTaskRemoved(rootIntent: Intent?) {
         val p = session?.player
         if (p == null || !p.playWhenReady || p.mediaItemCount == 0) stopSelf()

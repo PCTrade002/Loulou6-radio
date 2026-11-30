@@ -263,8 +263,37 @@ label{display:flex;flex-direction:column;gap:6px;font-size:13px;color:#c5d2de}
 </section>
 
 <script>
+/*
+ * Loulou6 Radio : toute l'interface de l'appli.
+ *
+ * Fonctionnement général
+ * - Cette page tourne dans une WebView (MainActivity.kt). Le son, lui, est joué par
+ *   ExoPlayer dans RadioService.kt, ce qui permet d'écouter écran éteint.
+ * - La page parle au natif via window.AndroidRadio (NATIVE ci-dessous) :
+ *     play(url, nom, style), stop(), setVolume(0..1), tick() (vibration),
+ *     setSleep(min), sleepLeft(), setShuffle(min, stationsJSON), shuffleLeft(),
+ *     httpGet(id, url), appVersion(), takeIntro().
+ * - Le natif répond en appelant des fonctions globales de la page :
+ *     onNativeState('idle'|'buffering'|'playing'|'error'), onNativeTitle(titre),
+ *     onNativeStation(url), onHttp(id, texte), onBack().
+ * - Ouverte dans un simple navigateur (sans NATIVE), la page se débrouille seule :
+ *   lecture avec <audio>, minuteries en JavaScript. Pratique pour tester.
+ *
+ * Données (localStorage, préfixe « rw- ») : stations, noms des roues, dernière station,
+ * station précédente, volume, minuterie, arrière-plan, photo, mode des pastilles, logos trouvés.
+ *
+ * Numérotation : list() = [OFF, ...st]. Un « index global » g vaut 0 pour « aucune radio »
+ * et i + 1 pour la station st[i]. cur = station en lecture, hi = station surlignée sur la roue.
+ */
 {
 const NATIVE = window.AndroidRadio || null;
+/*
+ * Stations d'origine. Champs :
+ *   w  numéro de roue (0 = première)      n  nom            g  style (sous-titre)
+ *   t  sigle (4 lettres max)              c  couleur        u  adresse du flux
+ *   alt flux de secours (essayé si u échoue)   d  site web (sert à trouver le logo)
+ *   np API « titre en cours » (RadioKing, radio.co, laut.fm…)   logo  image saisie à la main
+ */
 const DEF = [
   /* Roue 1 · Électro & groove */
   {w:1, n:'NTI', g:'Mix & Dance · Nantes 93.4', t:'NTI', c:'#1565c0', u:'http://streaming.radionti.com/nti-128.mp3', alt:'https://proxy.webradio.tools/streaming.radionti.com:80/nti-128.mp3', d:'radionti.com'},
@@ -316,13 +345,17 @@ const DEF = [
   {w:0, n:'AirZen Radio', g:'Radio 100 % positive · bien-être', t:'AIRZ', c:'#00897b', u:'https://streams.airzen.fr', alt:'http://n22a-eu.rcs.revma.com/vuumdncf368uv', d:'airzen.fr'},
 ];
 const COLORS = ['#ff7a3d','#7b2d8e','#e0a100','#0f7c8c','#e2462f','#1565c0','#2e7d32','#d81b60'];
+/* Pseudo-station d'index 0 : « radio coupée ». */
 const OFF = {n:'Aucune radio', g:'', t:'–', c:'#3a4450', u:''};
 const $ = id => document.getElementById(id);
 const esc = s => String(s).replace(/[&<>"']/g, ch => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[ch]));
+/* Lecture/écriture JSON dans localStorage, sans jamais planter (stockage plein ou désactivé). */
 const get = (k, d) => { try { const v = localStorage.getItem(k); return v === null ? d : JSON.parse(v); } catch (e) { return d; } };
 const put = (k, v) => { try { localStorage.setItem(k, JSON.stringify(v)); } catch (e) {} };
 
 const DEF_LABELS = ['Meilleur Pote', 'Électro & groove', 'Rock & radios locales', 'GTA · Los Santos', 'GTA · Vice City', 'GTA · San Andreas'];
+/* Chargement des stations. Changer le suffixe de la clé (13) remet tout le monde aux valeurs d'origine ;
+   pour des changements ciblés, on préfère les petites migrations ci-dessous, qui gardent les réglages. */
 let st = get('rw-stations13', null);
 if (!Array.isArray(st) || !st.length) st = DEF.map(x => ({...x}));
 st.forEach(s => { if (!(s.w >= 0)) s.w = 0; });
@@ -348,6 +381,7 @@ let cur = 0, hi = 0, state = 'idle', title = '', lastOn = get('rw-last', 1), pre
 const list = () => [OFF, ...st];
 
 /* ---------- lecture ---------- */
+/* Lecteur de secours, utilisé seulement hors de l'appli (navigateur). */
 const au = new Audio();
 au.addEventListener('playing', () => setState('playing'));
 au.addEventListener('waiting', () => setState('buffering'));
@@ -363,6 +397,7 @@ function setMute(m) {
   if (b) { b.innerHTML = m ? ICON_OFF : ICON_ON; b.setAttribute('aria-pressed', m); b.setAttribute('aria-label', m ? 'Remettre le son' : 'Couper le son'); }
   document.querySelector('.vol') && document.querySelector('.vol').classList.toggle('muted', m);
 }
+/* Lance le flux principal, ou le flux de secours si alt est vrai. */
 let tryingAlt = false;
 function playP(s, alt) {
   tryingAlt = !!alt;
@@ -377,6 +412,8 @@ function stopP() {
   else { au.pause(); au.removeAttribute('src'); au.load(); }
   state = 'idle';
 }
+/* Reçoit l'état du lecteur. En cas d'erreur sur le flux principal, on bascule une fois
+   sur le flux de secours avant d'afficher « Flux indisponible ». */
 function setState(s) {
   if (cur === 0 || state === 'nourl') return;
   const p = list()[cur];
@@ -384,10 +421,14 @@ function setState(s) {
   state = s; draw();
 }
 window.onNativeState = s => setState(s);
+/* Titre en cours : deux sources.
+   1. ICY : le titre envoyé dans le flux lui-même (prioritaire, arrive via onNativeTitle).
+   2. np  : l'API de la plateforme, interrogée toutes les 20 s quand le flux ne donne rien. */
 let icyTitle = '', npTimer = null, npSeq = 0;
 const npCb = {};
 window.onNativeTitle = t => { icyTitle = t || ''; if (icyTitle) title = icyTitle; info(); };
 window.onHttp = (id, body) => { const f = npCb[id]; delete npCb[id]; if (f) f(body); };
+/* Requête HTTP : par le natif dans l'appli (pas de blocage CORS), sinon fetch(). */
 function httpGet(url, cb) {
   if (NATIVE && NATIVE.httpGet) { const id = ++npSeq; npCb[id] = cb; NATIVE.httpGet(id, url); }
   else fetch(url).then(r => r.text()).then(cb).catch(() => cb(''));
@@ -423,7 +464,8 @@ function npPoll() {
   npTimer = setTimeout(npPoll, 20000);
 }
 
-/* ---------- grésillement entre deux stations ---------- */
+/* ---------- grésillement entre deux stations ----------
+   Bruit blanc filtré de 0,45 s, généré à la volée (Web Audio), plus fort quand le volume est haut. */
 let ac = null;
 function ensureAudio() {
   if (!ac) { try { ac = new (window.AudioContext || window.webkitAudioContext)(); } catch (e) {} }
@@ -444,6 +486,8 @@ function noise() {
 function tick() { try { if (NATIVE) NATIVE.tick(); else if (navigator.vibrate) navigator.vibrate(12); } catch (e) {} }
 
 /* ---------- logos ---------- */
+/* Mode des pastilles (« logo » ou « color ») et logos déjà trouvés, par nom de station.
+   La recherche se fait une station à la fois (file lookQ) pour ne pas inonder le réseau. */
 let badgeMode = get('rw-badge2', 'logo'), logoCache = get('rw-logos2', {});
 const lookQ = []; let lookBusy = false;
 const hostOf = u => { try { return new URL(u).host.replace(/^www\./, ''); } catch (e) { return ''; } };
@@ -485,6 +529,7 @@ function rbGet(path, cb, k = 0) {
     if (Array.isArray(arr)) cb(arr); else rbGet(path, cb, k + 1);
   });
 }
+/* Garde les résultats de l'annuaire qui correspondent vraiment : même serveur de flux, même nom, ou nom proche. */
 function rbPick(arr, s) {
   const hs = [hostOf(s.u), hostOf(s.alt || '')].filter(Boolean), n = norm(s.n), out = [];
   const add = r => { if (r.favicon && !out.includes(r.favicon)) out.push(r.favicon); const h = hostOf(r.homepage || ''); if (h && !out.includes(siteIcon(h))) out.push(siteIcon(h)); };
@@ -513,6 +558,7 @@ function runLook() {
 const badgeHtml = s => { const l = logoOf(s); return esc(s.t) + (l ? `<img src="${esc(l)}" alt="" onload="this.classList.add('ok')" onerror="this.remove()">` : ''); };
 
 /* ---------- roue ---------- */
+/* Roue dessinée en SVG (repère 350 × 350) : centre C, rayon R des pastilles. PER = 8 stations max par roue. */
 const svg = $('wsvg'), C = 175, R = 128;
 const PER = 8;
 let page = 0;
@@ -523,6 +569,7 @@ const wname = p => labels[p] || 'Roue ' + (p + 1);
 /* emplacements de la roue affichée : 0 = OFF, puis les stations de la page (index globaux) */
 const slots = () => { const a = []; st.forEach((s, i) => { if (s.w === page) a.push(i + 1); }); return a; };
 const pos = (i, N) => { const a = -Math.PI / 2 + i * 2 * Math.PI / N; return [C + R * Math.cos(a), C + R * Math.sin(a)]; };
+/* Redessine toute la roue (pastilles, logos, surbrillance, pastille « en direct ») puis le lecteur. */
 function draw() {
   if (page > pages() - 1) page = pages() - 1;
   const L = list(), S = slots(), N = S.length, bs = Math.min(40, Math.PI * R / N * .74);
@@ -556,6 +603,7 @@ function setPage(p) {
   noise(); tick(); draw();
 }
 const STATUS = {idle:'Arrêtée', buffering:'Connexion…', playing:'● EN DIRECT', error:'Flux indisponible', nourl:'Flux à renseigner'};
+/* Met à jour le bloc du bas : station surlignée, état, titre en cours et bouton lecture. */
 function info() {
   const L = list(), s = L[hi] || OFF, p = L[cur] || OFF;
   $('cname').textContent = hi ? s.n : wname(page);
@@ -579,6 +627,9 @@ function info() {
     ? '<svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor"><rect x="6" y="5" width="4" height="14"/><rect x="14" y="5" width="4" height="14"/></svg>'
     : '<svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor"><path d="M7 4l13 8-13 8z"/></svg>';
 }
+/* Passe sur la station d'index global i (0 = couper).
+   auto = vrai pour les changements qui ne viennent pas d'un choix de l'utilisateur
+   (mode aléatoire, bouton lecture) : seuls les choix manuels arrêtent le mode aléatoire. */
 function tune(i, auto) {
   const L = list();
   /* Choisir une station à la main arrête le mode aléatoire */
@@ -597,6 +648,7 @@ function tune(i, auto) {
   }
   draw();
 }
+/* Bouton lecture/pause : coupe, ou reprend la dernière station écoutée. */
 function toggle() {
   ensureAudio();
   if (cur && (state === 'playing' || state === 'buffering')) { stopP(); title = ''; draw(); return; }
@@ -607,6 +659,8 @@ function toggle() {
 }
 const wheel = $('wheel');
 let drag = false, centerTap = false, sx = 0;
+/* Station sous le doigt : -1 au centre (zone du bouton), sinon la station dont
+   l'angle est le plus proche (la première est en haut, puis sens des aiguilles). */
 function idxAt(e) {
   const b = wheel.getBoundingClientRect(), x = e.clientX - b.left - b.width / 2, y = e.clientY - b.top - b.height / 2;
   if (Math.hypot(x, y) < b.width * .2) return -1;
@@ -623,6 +677,7 @@ wheel.addEventListener('pointerdown', e => {
   document.body.classList.add('tuning'); setHi(i);
 });
 wheel.addEventListener('pointermove', e => { if (!drag) return; const i = idxAt(e); if (i > 0) setHi(i); });
+/* Fin du geste : on lance la station surlignée. Au centre : un glissé change de roue, un appui lance ou coupe. */
 const end = e => {
   if (drag) { drag = false; document.body.classList.remove('tuning'); if (hi) tune(hi); }
   else if (centerTap) {
@@ -650,7 +705,8 @@ $('vol').addEventListener('input', e => setVol(e.target.value / 100));
 $('mute').addEventListener('click', () => setMute(!muted));
 setMute(false);
 
-/* ---------- Mes stations ---------- */
+/* ---------- Mes stations ----------
+   Liste par roue, formulaire d'ajout/modification, renommage et suppression des roues. */
 let editing = -1, color = COLORS[0];
 const panel = $('panel');
 const sigle = n => (n.replace(/^radio\s+/i, '').replace(/[^0-9a-z]/gi, '').slice(0, 4) || 'FM').toUpperCase();
@@ -722,6 +778,7 @@ $('wheels').addEventListener('click', e => {
   saveSt(); renderList(); fillForm(-1); draw();
 });
 $('addWheel').addEventListener('click', () => { labels.push('Roue ' + (labels.length + 1)); saveSt(); renderList(); fillForm(-1); draw(); });
+/* Monter/descendre/supprimer : les index globaux (cur, lastOn) sont recalés car st change d'ordre. */
 $('list').addEventListener('click', e => {
   const b = e.target.closest('button'); if (!b) return;
   const i = +b.dataset.i;
@@ -762,7 +819,8 @@ $('reset').addEventListener('click', () => {
   stopP(); cur = 0; hi = 0; page = 0; st = DEF.map(x => ({...x})); labels = DEF_LABELS.slice(); saveSt(); renderList(); fillForm(-1); draw();
 });
 
-/* ---------- arrêt automatique ---------- */
+/* ---------- arrêt automatique ----------
+   Dans l'appli, c'est le service qui compte (fonctionne écran éteint) ; la page ne fait qu'afficher. */
 let sleepMin = get('rw-sleep', 60), localEnd = 0, localT = null;
 const PRESETS = [15, 30, 45, 60, 90, 120];
 const sheet = $('sheetbg');
@@ -801,7 +859,8 @@ $('sOff').addEventListener('click', () => { setSleep(0); closeSheet(); });
 setInterval(showSleep, 15000);
 document.addEventListener('visibilitychange', () => { if (!document.hidden) showSleep(); });
 
-/* ---------- arrière-plans ---------- */
+/* ---------- arrière-plans ----------
+   Décors dessinés en SVG, ou photo de l'utilisateur réduite à 1400 px et gardée en JPEG dans localStorage. */
 const SCENES = {
   sunset: {n: 'Coucher de soleil', svg: u => `<defs><linearGradient id="g${u}" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#0d1b2a"/><stop offset=".38" stop-color="#1f3a52"/><stop offset=".72" stop-color="#c4573a"/><stop offset=".86" stop-color="#f29a4a"/><stop offset="1" stop-color="#2a1a24"/></linearGradient></defs>
 <rect width="390" height="844" fill="url(#g${u})"/><circle cx="280" cy="640" r="70" fill="#ffc36b" opacity=".85"/>
@@ -883,7 +942,10 @@ $('photoDel').addEventListener('click', () => { try { localStorage.removeItem('r
 $('openSt').addEventListener('click', renderBgs);
 applyBg();
 
-/* ---------- mode aléatoire ---------- */
+/* ---------- mode aléatoire ----------
+   Dans l'appli, RadioService change de station toutes les N minutes (jingle puis nouvelle radio)
+   et la page suit via onNativeStation. Hors appli, shufLocal() fait la même chose en JavaScript.
+   prevOn retient la station d'avant, pour le bouton « Revenir à ». */
 const SHUF = [15, 30, 60];
 let shufMin = get('rw-shuf', 30), shufLocalEnd = 0, shufLocalT = null;
 const jingle = new Audio('jingle.wav');
@@ -963,7 +1025,8 @@ draw();
 showSleep();
 showShuf();
 
-/* ---------- ouverture : seulement au lancement de l'appli ---------- */
+/* ---------- ouverture : seulement au lancement de l'appli ----------
+   takeIntro() ne renvoie vrai qu'une fois par vrai lancement (pas au retour d'arrière-plan). */
 {
   let go = false;
   try { go = NATIVE && NATIVE.takeIntro ? NATIVE.takeIntro() : !sessionStorage.getItem('rw-intro'); sessionStorage.setItem('rw-intro', '1'); } catch (e) {}

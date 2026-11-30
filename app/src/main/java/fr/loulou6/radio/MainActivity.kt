@@ -33,15 +33,22 @@ import com.google.common.util.concurrent.ListenableFuture
 import org.json.JSONObject
 
 /**
- * L'interface (roue, liste des stations) est une page HTML dans assets/.
- * Le son passe par RadioService (ExoPlayer), piloté via un MediaController.
+ * Écran unique de l'appli.
+ *
+ * - L'interface (roue, réglages) est la page assets/index.html, affichée dans une WebView.
+ * - Le son est joué par RadioService (ExoPlayer) ; l'activité le pilote avec un MediaController,
+ *   ce qui permet à la radio de continuer quand l'écran est éteint ou l'appli fermée.
+ * - La page appelle le natif via [Bridge] (window.AndroidRadio) ; le natif lui répond avec [js]
+ *   (onNativeState, onNativeTitle, onNativeStation, onHttp).
  */
 class MainActivity : ComponentActivity() {
 
     private lateinit var web: WebView
     private lateinit var future: ListenableFuture<MediaController>
     private var controller: MediaController? = null
+    /** Commande de lecture reçue avant que le MediaController soit connecté : rejouée à la connexion. */
     private var pending: (() -> Unit)? = null
+    /** Nom de la station en cours : sert à ne pas afficher le nom de la radio comme « titre ». */
     private var stationName = ""
     private var lastError = false
     /** Vrai seulement au vrai lancement de l'appli : l'intro ne se joue qu'une fois. */
@@ -63,6 +70,7 @@ class MainActivity : ComponentActivity() {
         }
     }
 
+    /** Tout changement du lecteur est renvoyé à la page. */
     private val listener = object : Player.Listener {
         override fun onIsPlayingChanged(isPlaying: Boolean) = pushState()
         override fun onPlaybackStateChanged(playbackState: Int) = pushState()
@@ -117,6 +125,8 @@ class MainActivity : ComponentActivity() {
         }
         setContentView(root)
 
+        // Retour : la page ferme d'abord ses panneaux ; s'il n'y a rien à fermer, l'appli passe
+        // en arrière-plan (sans s'arrêter) pour que la radio continue.
         onBackPressedDispatcher.addCallback(this, object : OnBackPressedCallback(true) {
             override fun handleOnBackPressed() {
                 web.evaluateJavascript("window.onBack ? onBack() : false") { r ->
@@ -131,6 +141,7 @@ class MainActivity : ComponentActivity() {
             requestPermissions(arrayOf(Manifest.permission.POST_NOTIFICATIONS), 1)
         }
 
+        // Connexion au service de lecture (il démarre s'il ne tourne pas déjà).
         val token = SessionToken(this, ComponentName(this, RadioService::class.java))
         future = MediaController.Builder(this, token).buildAsync()
         future.addListener({
@@ -145,6 +156,7 @@ class MainActivity : ComponentActivity() {
         }, ContextCompat.getMainExecutor(this))
     }
 
+    /** Exécute du JavaScript dans la page, toujours depuis le fil principal. */
     private fun js(code: String) = runOnUiThread { web.evaluateJavascript(code, null) }
 
     /** Station en cours côté lecteur (changée par le mode aléatoire, ou déjà en lecture à l'ouverture). */
@@ -158,6 +170,7 @@ class MainActivity : ComponentActivity() {
         js("window.onNativeStation && onNativeStation(${JSONObject.quote(id)})")
     }
 
+    /** Traduit l'état d'ExoPlayer en un des états compris par la page. */
     private fun pushState() {
         val c = controller ?: return
         val s = when {
@@ -179,6 +192,10 @@ class MainActivity : ComponentActivity() {
         js("window.onNativeTitle && onNativeTitle(${JSONObject.quote(shown)})")
     }
 
+    /**
+     * Méthodes appelables depuis la page (window.AndroidRadio).
+     * Elles arrivent sur un fil de la WebView : tout ce qui touche au lecteur repasse par runOnUiThread.
+     */
     inner class Bridge {
         @JavascriptInterface
         fun play(url: String, name: String, genre: String) = runOnUiThread {
