@@ -218,49 +218,49 @@ label{display:flex;flex-direction:column;gap:6px;font-size:13px;color:#c5d2de}
 const NATIVE = window.AndroidRadio || null;
 const DEF = [
   /* Roue 1 · Électro & groove */
-  {w:0, n:'NTI', g:'Mix & Dance · Nantes 93.4', t:'NTI', c:'#1565c0', u:'http://streaming.radionti.com/nti-128.mp3', alt:'https://proxy.webradio.tools/streaming.radionti.com:80/nti-128.mp3'},
-  {w:0, n:'Radio Nova', g:'Éclectique, groove', t:'NOVA', c:'#d81b60', u:'https://novazz.ice.infomaniak.ch/novazz-128.mp3', alt:'http://novazz.ice.infomaniak.ch/novazz-128.mp3'},
-  {w:0, n:'Radio Meuh', g:'Électro, groove', t:'MEUH', c:'#e0a100', u:'http://radiomeuh.ice.infomaniak.ch/radiomeuh-128.mp3', alt:'https://radiomeuh2.ice.infomaniak.ch/radiomeuh2-128.mp3'},
-  {w:0, n:'BOM Psytrance', g:'Psytrance · 1.FM', t:'PSY', c:'#00897b', u:'https://strm112.1.fm/psytrance_mobile_mp3', alt:'http://strm112.1.fm/psytrance_mobile_mp3'},
-  {w:0, n:'La Patate Douce', g:'Disco-funk, afro-soul, house', t:'PAT', c:'#ff7043', u:'https://listen.radioking.com/radio/285742/stream/472984', np:'https://api.radioking.io/widget/radio/la-patate-douce/track/current?format=text'},
+  {w:0, n:'NTI', g:'Mix & Dance · Nantes 93.4', t:'NTI', c:'#1565c0', u:'http://streaming.radionti.com/nti-128.mp3', alt:'https://proxy.webradio.tools/streaming.radionti.com:80/nti-128.mp3', d:'radionti.com'},
+  {w:0, n:'Radio Nova', g:'Éclectique, groove', t:'NOVA', c:'#d81b60', u:'https://novazz.ice.infomaniak.ch/novazz-128.mp3', alt:'http://novazz.ice.infomaniak.ch/novazz-128.mp3', d:'nova.fr'},
+  {w:0, n:'Radio Meuh', g:'Électro, groove', t:'MEUH', c:'#e0a100', u:'http://radiomeuh.ice.infomaniak.ch/radiomeuh-128.mp3', alt:'https://radiomeuh2.ice.infomaniak.ch/radiomeuh2-128.mp3', d:'radiomeuh.com'},
+  {w:0, n:'BOM Psytrance', g:'Psytrance · 1.FM', t:'PSY', c:'#00897b', u:'https://strm112.1.fm/psytrance_mobile_mp3', alt:'http://strm112.1.fm/psytrance_mobile_mp3', d:'1.fm'},
+  {w:0, n:'La Patate Douce', g:'Disco-funk, afro-soul, house', t:'PAT', c:'#ff7043', u:'https://listen.radioking.com/radio/285742/stream/472984', np:'https://api.radioking.io/widget/radio/la-patate-douce/track/current?format=text', d:'lapatatedouceradio.com'},
   {w:0, n:'Groove Cabane', g:'Funk, soul', t:'GRV', c:'#f4511e', u:'https://listen.radioking.com/radio/314264/stream/361499', np:'https://api.radioking.io/widget/radio/groove-cabane/track/current?format=text'},
   {w:0, n:'FIP', g:'Éclectique, sans pub', t:'FIP', c:'#e2007a', u:'https://icecast.radiofrance.fr/fip-midfi.mp3', alt:'https://icecast.radiofrance.fr/fip-hifi.aac'},
-  {w:0, n:'SomaFM Heavyweight Reggae', g:'Reggae roots', t:'SOMA', c:'#00695c', u:'https://ice5.somafm.com/reggae-256-mp3', alt:'http://ice5.somafm.com/reggae-256-mp3'},
+  {w:0, n:'SomaFM Heavyweight Reggae', g:'Reggae roots', t:'SOMA', c:'#00695c', u:'https://ice5.somafm.com/reggae-256-mp3', alt:'http://ice5.somafm.com/reggae-256-mp3', d:'somafm.com'},
   /* Roue 2 · Rock, jazz & radios locales */
-  {w:1, n:'RKS', g:"L'esprit grenoblois · 97.0", t:'RKS', c:'#0f7c8c', u:'http://rocket.streamradio.fr:8024/stream', alt:'https://vps.cbad.fr/rks.dab'},
-  {w:1, n:"Prun'", g:'Radio étudiante · Nantes', t:'PRUN', c:'#8e24aa', u:'https://www.prun.net/stream'},
-  {w:1, n:'Radio Sainte-Baume', g:'Pop, hits · Var 88.9', t:'RSB', c:'#e2462f', u:'', np:'https://api.radioking.io/widget/radio/radio-sainte-baume/track/current?format=text'},
-  {w:1, n:'Radio Rennes', g:'Rock, jazz, blues, celtique, world · 100.8', t:'RENN', c:'#283593', u:'http://stream4.vestaradio.com/RADIORENNES'},
-  {w:1, n:'OÜI FM Alternatif', g:'Rock alternatif, métal', t:'OUI', c:'#c62828', u:'http://ouifm2.ice.infomaniak.ch/ouifm2.mp3', alt:'http://alternatif.stream.ouifm.fr/ouifm2.mp3'},
+  {w:1, n:'RKS', g:"L'esprit grenoblois · 97.0", t:'RKS', c:'#0f7c8c', u:'http://rocket.streamradio.fr:8024/stream', alt:'https://vps.cbad.fr/rks.dab', d:'radiorks.com'},
+  {w:1, n:"Prun'", g:'Radio étudiante · Nantes', t:'PRUN', c:'#8e24aa', u:'https://www.prun.net/stream', d:'prun.net'},
+  {w:1, n:'Radio Sainte-Baume', g:'Pop, hits · Var 88.9', t:'RSB', c:'#e2462f', u:'', np:'https://api.radioking.io/widget/radio/radio-sainte-baume/track/current?format=text', d:'radiosaintebaume.com'},
+  {w:1, n:'Radio Rennes', g:'Rock, jazz, blues, celtique, world · 100.8', t:'RENN', c:'#283593', u:'http://stream4.vestaradio.com/RADIORENNES', d:'radiorennes.fr'},
+  {w:1, n:'OÜI FM Alternatif', g:'Rock alternatif, métal', t:'OUI', c:'#c62828', u:'http://ouifm2.ice.infomaniak.ch/ouifm2.mp3', alt:'http://alternatif.stream.ouifm.fr/ouifm2.mp3', d:'ouifm.fr'},
   {w:1, n:'Couleur 3', g:'Rock, alternatif · Suisse', t:'C3', c:'#ef6c00', u:'https://stream.srg-ssr.ch/m/couleur3/mp3_128', alt:'http://stream.srg-ssr.ch/m/couleur3/mp3_128'},
-  {w:1, n:'Canal B', g:'Radio libre · Rennes 94', t:'CANB', c:'#00897b', u:'http://stream.levillage.org/canalb', alt:'http://stream.levillage.org/canalb?'},
-  {w:1, n:'Radio Grenouille', g:'Culturelle & campus · Marseille', t:'GREN', c:'#43a047', u:'http://live.radiogrenouille.com/live'},
+  {w:1, n:'Canal B', g:'Radio libre · Rennes 94', t:'CANB', c:'#00897b', u:'http://stream.levillage.org/canalb', alt:'http://stream.levillage.org/canalb?', d:'canalb.fr'},
+  {w:1, n:'Radio Grenouille', g:'Culturelle & campus · Marseille', t:'GREN', c:'#43a047', u:'http://live.radiogrenouille.com/live', d:'radiogrenouille.com'},
   /* Roue 3 · GTA Los Santos */
-  {w:2, n:'Worldwide FM', g:'Éclectique, jazz, soul · ≈ WorldWide FM', t:'WWFM', c:'#212121', u:'https://worldwide-fm.radiocult.fm/stream'},
-  {w:2, n:'dublab', g:'Beats, électro L.A. · ≈ FlyLo FM', t:'DUB', c:'#7cb342', u:'http://dublab.out.airtime.pro:8000/dublab_a'},
+  {w:2, n:'Worldwide FM', g:'Éclectique, jazz, soul · ≈ WorldWide FM', t:'WWFM', c:'#212121', u:'https://worldwide-fm.radiocult.fm/stream', d:'worldwidefm.net'},
+  {w:2, n:'dublab', g:'Beats, électro L.A. · ≈ FlyLo FM', t:'DUB', c:'#7cb342', u:'http://dublab.out.airtime.pro:8000/dublab_a', d:'dublab.com'},
   {w:2, n:'Sensimedia Hip Hop', g:'Rap · ≈ Radio Los Santos', t:'SENS', c:'#6a1b9a', u:'https://sensihiphop.radioca.st/stream'},
-  {w:2, n:'Radio Woodstock', g:'Classic rock · ≈ Los Santos Rock Radio', t:'WOOD', c:'#8d6e63', u:'https://stream.revma.ihrhls.com/zc7332'},
-  {w:2, n:'Real Punk Radio', g:'Punk · ≈ Channel X', t:'PUNK', c:'#d32f2f', u:'http://149.56.155.73:8080/stream'},
-  {w:2, n:'TEKnival Radio', g:'Techno · ≈ Los Santos Underground', t:'TEK', c:'#37474f', u:'https://listen.teknivalradio.com/listen/teknivalradio/radio.mp3'},
+  {w:2, n:'Radio Woodstock', g:'Classic rock · ≈ Los Santos Rock Radio', t:'WOOD', c:'#8d6e63', u:'https://stream.revma.ihrhls.com/zc7332', d:'radiowoodstock.com'},
+  {w:2, n:'Real Punk Radio', g:'Punk · ≈ Channel X', t:'PUNK', c:'#d32f2f', u:'http://149.56.155.73:8080/stream', d:'realpunkradio.com'},
+  {w:2, n:'TEKnival Radio', g:'Techno · ≈ Los Santos Underground', t:'TEK', c:'#37474f', u:'https://listen.teknivalradio.com/listen/teknivalradio/radio.mp3', d:'teknivalradio.com'},
   {w:2, n:'Radio Nopal', g:'Communautaire mexicaine · ≈ East Los FM', t:'NOPL', c:'#2e7d32', u:'https://radio.mensajito.mx/nopalA'},
   {w:2, n:'Funky Radio', g:'Soul, funk · ≈ The Lowdown 91.1', t:'FUNK', c:'#ef6c00', u:'https://funkyradio.streamingmedia.it/play.mp3'},
   /* Roue 4 · GTA Vice City */
   {w:3, n:'Yacht Rock Miami', g:'Soft rock, ballades · ≈ Emotion 98.3', t:'YACH', c:'#00acc1', u:'https://usa20.fastcast4u.com:4100/1753014835'},
-  {w:3, n:'Nightride FM', g:'Synthwave, new wave · ≈ Wave 103', t:'NITE', c:'#8e24aa', u:'https://stream.nightride.fm/nightride.mp3'},
-  {w:3, n:'Italoradio.fm', g:'Italo-disco, pop 80s · ≈ Flash FM', t:'ITAL', c:'#e91e63', u:'http://cc6.beheerstream.com:8102/stream'},
+  {w:3, n:'Nightride FM', g:'Synthwave, new wave · ≈ Wave 103', t:'NITE', c:'#8e24aa', u:'https://stream.nightride.fm/nightride.mp3', d:'nightride.fm'},
+  {w:3, n:'Italoradio.fm', g:'Italo-disco, pop 80s · ≈ Flash FM', t:'ITAL', c:'#e91e63', u:'http://cc6.beheerstream.com:8102/stream', d:'italoradio.fm'},
   {w:3, n:'Disco Factory FM', g:'Disco, funk · ≈ Fever 105', t:'DISC', c:'#fdd835', u:'https://s5.radio.co/s253044a7a/listen', np:'https://public.radio.co/api/v2/s253044a7a/track/current'},
-  {w:3, n:'TotalRock', g:'Hard rock, métal · ≈ V-Rock', t:'ROCK', c:'#424242', u:'https://s3.citrus3.com:8056/stream'},
-  {w:3, n:'Poolsuite FM', g:'Pop ensoleillée · ambiance Miami', t:'POOL', c:'#ff8a65', u:'https://s5.radio.co/sc9cb59935/listen', np:'https://public.radio.co/api/v2/sc9cb59935/track/current'},
+  {w:3, n:'TotalRock', g:'Hard rock, métal · ≈ V-Rock', t:'ROCK', c:'#424242', u:'https://s3.citrus3.com:8056/stream', d:'totalrock.com'},
+  {w:3, n:'Poolsuite FM', g:'Pop ensoleillée · ambiance Miami', t:'POOL', c:'#ff8a65', u:'https://s5.radio.co/sc9cb59935/listen', np:'https://public.radio.co/api/v2/sc9cb59935/track/current', d:'poolsuite.net'},
   {w:3, n:'Synthetic FM', g:'Synthpop · ambiance 80s', t:'SYNT', c:'#5e35b1', u:'https://mediaserv38.live-streams.nl:18040/live'},
   {w:3, n:'GTA Radio', g:'Morceaux des radios de GTA', t:'GTA', c:'#43a047', u:'https://stream.laut.fm/gta-classics', np:'https://api.laut.fm/station/gta-classics/current_song'},
   /* Roue 5 · GTA San Andreas */
-  {w:4, n:'MRG.fm Planet Hip Hop', g:'Rap · ≈ Radio Los Santos', t:'MRG', c:'#4e342e', u:'http://listen.mrg.fm:8100/stream'},
+  {w:4, n:'MRG.fm Planet Hip Hop', g:'Rap · ≈ Radio Los Santos', t:'MRG', c:'#4e342e', u:'http://listen.mrg.fm:8100/stream', d:'mrg.fm'},
   {w:4, n:'International Rare Groove', g:'Rare groove, funk · ≈ Master Sounds 98.3', t:'IRG', c:'#bf360c', u:'https://s131.radiolize.com/radio/8110/radio.mp3'},
   {w:4, n:'King Dub Radio', g:'Reggae, dub · ≈ K-Jah West', t:'KDUB', c:'#2e7d32', u:'http://london-dedicated.myautodj.com:8862/stream'},
   {w:4, n:'The Funky Channel', g:'Funk, P-funk · ≈ Bounce FM', t:'FNKC', c:'#f57c00', u:'http://cast3.my-control-panel.com:8170/stream'},
-  {w:4, n:'Deeper Shades of House', g:'House · ≈ SF-UR', t:'HOUS', c:'#0277bd', u:'https://andromeda.housejunkie.ca/radio/8000/radio.mp3'},
-  {w:4, n:'KEXP', g:'Rock alternatif · ≈ Radio X', t:'KEXP', c:'#c2185b', u:'https://kexp.streamguys1.com/kexp160.aac'},
-  {w:4, n:'Radio Caroline', g:'Classic rock · ≈ K-DST', t:'CARO', c:'#6d4c41', u:'http://78.129.202.200:8040/'}
+  {w:4, n:'Deeper Shades of House', g:'House · ≈ SF-UR', t:'HOUS', c:'#0277bd', u:'https://andromeda.housejunkie.ca/radio/8000/radio.mp3', d:'housejunkie.ca'},
+  {w:4, n:'KEXP', g:'Rock alternatif · ≈ Radio X', t:'KEXP', c:'#c2185b', u:'https://kexp.streamguys1.com/kexp160.aac', d:'kexp.org'},
+  {w:4, n:'Radio Caroline', g:'Classic rock · ≈ K-DST', t:'CARO', c:'#6d4c41', u:'http://78.129.202.200:8040/', d:'radiocaroline.co.uk'}
 ];
 const COLORS = ['#ff7a3d','#7b2d8e','#e0a100','#0f7c8c','#e2462f','#1565c0','#2e7d32','#d81b60'];
 const OFF = {n:'Aucune radio', g:'', t:'–', c:'#3a4450', u:''};
@@ -270,12 +270,12 @@ const get = (k, d) => { try { const v = localStorage.getItem(k); return v === nu
 const put = (k, v) => { try { localStorage.setItem(k, JSON.stringify(v)); } catch (e) {} };
 
 const DEF_LABELS = ['Électro & groove', 'Rock & radios locales', 'GTA · Los Santos', 'GTA · Vice City', 'GTA · San Andreas'];
-let st = get('rw-stations12', null);
+let st = get('rw-stations13', null);
 if (!Array.isArray(st) || !st.length) st = DEF.map(x => ({...x}));
 st.forEach(s => { if (!(s.w >= 0)) s.w = 0; });
-let labels = get('rw-labels12', null);
+let labels = get('rw-labels13', null);
 if (!Array.isArray(labels) || !labels.length) labels = DEF_LABELS.slice();
-const saveSt = () => { put('rw-stations12', st); put('rw-labels12', labels); };
+const saveSt = () => { put('rw-stations13', st); put('rw-labels13', labels); };
 let cur = 0, hi = 0, state = 'idle', title = '', lastOn = get('rw-last', 1), vol = get('rw-vol', 0.8);
 const list = () => [OFF, ...st];
 
@@ -379,10 +379,23 @@ function tick() { try { if (NATIVE) NATIVE.tick(); else if (navigator.vibrate) n
 let badgeMode = get('rw-badge', 'color'), logoCache = get('rw-logos', {});
 const lookQ = []; let lookBusy = false;
 const hostOf = u => { try { return new URL(u).host.replace(/^www\./, ''); } catch (e) { return ''; } };
+/* Une image n'est affichée qu'une fois chargée et assez grande (évite les icônes génériques de 16 px) */
+const logoOk = {};
+function checked(url) {
+  if (!url) return '';
+  if (url in logoOk) return logoOk[url] ? url : '';
+  logoOk[url] = false;
+  const im = new Image();
+  im.onload = () => { if (im.naturalWidth >= 40) { logoOk[url] = true; draw(); if (typeof panel !== 'undefined' && panel.classList.contains('open')) renderList(); } };
+  im.src = url;
+  return '';
+}
+const siteIcon = d => 'https://www.google.com/s2/favicons?sz=128&domain=' + encodeURIComponent(d);
 function logoOf(s) {
   if (badgeMode !== 'logo' || !s || !s.u && !s.logo) return '';
-  if (s.logo) return s.logo;
-  if (s.n in logoCache) return logoCache[s.n];
+  if (s.logo) return checked(s.logo);
+  if (s.d) { const a = checked(siteIcon(s.d)); if (a) return a; }
+  if (s.n in logoCache) return checked(logoCache[s.n]);
   if (!lookQ.includes(s)) { lookQ.push(s); setTimeout(runLook, 0); }
   return '';
 }
@@ -645,7 +658,7 @@ $('form').addEventListener('submit', e => {
   const np = $('fnp').value.trim(); if (np) s.np = np;
   const lg = $('flogo').value.trim(); if (lg) s.logo = lg;
   if (editing >= 0) {
-    const was = st[editing]; if (was.u === s.u && was.alt) s.alt = was.alt; st[editing] = s;
+    const was = st[editing]; if (was.u === s.u && was.alt) s.alt = was.alt; if (was.d) s.d = was.d; st[editing] = s;
     if (editing + 1 === cur && was.u !== s.u) { state = 'idle'; cur = 0; page = pageOf(editing + 1); tune(editing + 1); }
   } else st.push(s);
   hi = cur && pageOf(cur) === page ? cur : 0;
