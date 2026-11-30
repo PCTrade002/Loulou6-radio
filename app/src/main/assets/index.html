@@ -80,6 +80,10 @@ select.in{appearance:auto}
 .grow{flex:1}
 .play{flex:none;width:54px;height:54px;border-radius:27px;border:0;background:var(--o);color:#1a0e08;display:grid;place-items:center;cursor:pointer}
 .vol{display:flex;flex-direction:row;align-items:center;gap:10px;color:var(--soft)}
+.vgrow{flex:1;display:flex}
+.mute{flex:none;width:44px;height:44px;border-radius:22px;border:0;background:rgba(255,255,255,.08);color:#fff;display:grid;place-items:center;cursor:pointer}
+.mute[aria-pressed=true]{background:var(--o);color:#1a0e08}
+.muted .vgrow{opacity:.4}
 input[type=range]{flex:1;height:36px;accent-color:var(--o)}
 .sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
 /* Mes stations */
@@ -129,7 +133,7 @@ label{display:flex;flex-direction:column;gap:6px;font-size:13px;color:#c5d2de}
 <div class="stage">
 <div class="wheel" id="wheel" role="listbox" aria-label="Roue des radios" tabindex="0">
 <svg id="wsvg" viewBox="0 0 350 350"></svg>
-<div class="center"><div class="cname" id="cname">Radio coupée</div><div class="cgenre" id="cgenre"></div><div class="cstat" id="cstat"></div></div>
+<div class="center"><div class="cname" id="cname"></div><div class="cgenre" id="cgenre"></div><div class="cstat" id="cstat"></div></div>
 </div>
 <div class="pager" id="pager" hidden>
 <button class="pg" id="pgPrev" aria-label="Roue précédente"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M15 5l-7 7 7 7"/></svg></button>
@@ -146,7 +150,7 @@ label{display:flex;flex-direction:column;gap:6px;font-size:13px;color:#c5d2de}
 <div class="grow"><div class="song" id="song">Radio coupée</div><div class="artist" id="artist">Choisis une station</div></div>
 <button class="play" id="play" aria-label="Lecture / arrêt"></button>
 </div>
-<label class="vol"><svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 9v6h4l5 4V5L8 9z"/></svg><span class="sr">Volume</span><input type="range" id="vol" min="0" max="100" value="80"></label>
+<div class="vol"><button class="mute" id="mute" aria-label="Couper le son" aria-pressed="false"></button><label class="vgrow"><span class="sr">Volume</span><input type="range" id="vol" min="0" max="100" value="80"></label></div>
 </section>
 </main>
 
@@ -248,7 +252,7 @@ const DEF = [
   {w:4, n:'Radio Caroline', g:'Classic rock · ≈ K-DST', t:'CARO', c:'#6d4c41', u:'http://78.129.202.200:8040/'}
 ];
 const COLORS = ['#ff7a3d','#7b2d8e','#e0a100','#0f7c8c','#e2462f','#1565c0','#2e7d32','#d81b60'];
-const OFF = {n:'Radio coupée', g:'Silence', t:'OFF', c:'#3a4450', u:''};
+const OFF = {n:'Aucune radio', g:'', t:'–', c:'#3a4450', u:''};
 const $ = id => document.getElementById(id);
 const esc = s => String(s).replace(/[&<>"']/g, ch => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[ch]));
 const get = (k, d) => { try { const v = localStorage.getItem(k); return v === null ? d : JSON.parse(v); } catch (e) { return d; } };
@@ -269,7 +273,17 @@ const au = new Audio();
 au.addEventListener('playing', () => setState('playing'));
 au.addEventListener('waiting', () => setState('buffering'));
 au.addEventListener('error', () => { if (au.getAttribute('src')) setState('error'); });
-function setVol(v) { vol = v; put('rw-vol', v); if (NATIVE) NATIVE.setVolume(v); else au.volume = v; }
+let muted = false;
+const ICON_ON = '<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 9v6h4l5 4V5L8 9z"/><path d="M16 9a4 4 0 0 1 0 6M18.5 6.5a8 8 0 0 1 0 11"/></svg>';
+const ICON_OFF = '<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 9v6h4l5 4V5L8 9z"/><path d="M16 9l5 6M21 9l-5 6"/></svg>';
+function applyVol() { const v = muted ? 0 : vol; if (NATIVE) NATIVE.setVolume(v); else au.volume = v; }
+function setVol(v) { vol = v; put('rw-vol', v); if (muted && v > 0) setMute(false); else applyVol(); }
+function setMute(m) {
+  muted = m; applyVol();
+  const b = document.getElementById('mute');
+  if (b) { b.innerHTML = m ? ICON_OFF : ICON_ON; b.setAttribute('aria-pressed', m); b.setAttribute('aria-label', m ? 'Remettre le son' : 'Couper le son'); }
+  document.querySelector('.vol') && document.querySelector('.vol').classList.toggle('muted', m);
+}
 let tryingAlt = false;
 function playP(s, alt) {
   tryingAlt = !!alt;
@@ -321,7 +335,7 @@ const pageOf = g => g > 0 && st[g - 1] ? st[g - 1].w : page;
 const countIn = (p, skip = -1) => st.filter((s, i) => s.w === p && i !== skip).length;
 const wname = p => labels[p] || 'Roue ' + (p + 1);
 /* emplacements de la roue affichée : 0 = OFF, puis les stations de la page (index globaux) */
-const slots = () => { const a = [0]; st.forEach((s, i) => { if (s.w === page) a.push(i + 1); }); return a; };
+const slots = () => { const a = []; st.forEach((s, i) => { if (s.w === page) a.push(i + 1); }); return a; };
 const pos = (i, N) => { const a = -Math.PI / 2 + i * 2 * Math.PI / N; return [C + R * Math.cos(a), C + R * Math.sin(a)]; };
 function draw() {
   if (page > pages() - 1) page = pages() - 1;
@@ -357,9 +371,9 @@ function setPage(p) {
 const STATUS = {idle:'Arrêtée', buffering:'Connexion…', playing:'● EN DIRECT', error:'Flux indisponible', nourl:'Flux à renseigner'};
 function info() {
   const L = list(), s = L[hi] || OFF, p = L[cur] || OFF;
-  $('cname').textContent = s.n;
+  $('cname').textContent = hi ? s.n : wname(page);
   $('cgenre').textContent = hi ? s.g || '' : '';
-  $('cstat').textContent = hi === 0 && cur ? (pages() > 1 ? 'Glisse ou change de roue' : 'Glisse pour choisir') : hi !== cur ? 'Relâche pour écouter' : (cur ? STATUS[state] || '' : '');
+  $('cstat').textContent = !hi ? (pages() > 1 ? 'Glisse ou change de roue' : 'Glisse sur la roue') : hi !== cur ? 'Relâche pour écouter' : (cur ? STATUS[state] || '' : '');
   const b = $('pbadge'); b.textContent = p.t; b.style.background = p.c;
   let song, artist;
   if (!cur) { song = 'Radio coupée'; artist = 'Glisse le doigt sur la roue pour choisir'; $('now').textContent = 'Radio coupée'; }
@@ -414,12 +428,13 @@ wheel.addEventListener('pointerdown', e => {
   ensureAudio();
   const i = idxAt(e);
   if (i < 0) { centerTap = true; sx = e.clientX; return; }
+  if (i === undefined) return;
   drag = true; try { wheel.setPointerCapture(e.pointerId); } catch (er) {}
   document.body.classList.add('tuning'); setHi(i);
 });
-wheel.addEventListener('pointermove', e => { if (!drag) return; const i = idxAt(e); if (i >= 0) setHi(i); });
+wheel.addEventListener('pointermove', e => { if (!drag) return; const i = idxAt(e); if (i > 0) setHi(i); });
 const end = e => {
-  if (drag) { drag = false; document.body.classList.remove('tuning'); tune(hi); }
+  if (drag) { drag = false; document.body.classList.remove('tuning'); if (hi) tune(hi); }
   else if (centerTap) {
     const dx = e && e.clientX !== undefined ? e.clientX - sx : 0;
     if (Math.abs(dx) > 40 && pages() > 1) setPage(page + (dx < 0 ? 1 : -1)); else toggle();
@@ -429,9 +444,10 @@ const end = e => {
 wheel.addEventListener('pointerup', end);
 wheel.addEventListener('pointercancel', () => { centerTap = false; if (drag) end(); });
 wheel.addEventListener('keydown', e => {
-  const S = slots(), N = S.length, k = Math.max(0, S.indexOf(hi));
+  const S = slots(), N = S.length, k = S.indexOf(hi);
+  if (!N) return;
   if (e.key === 'ArrowRight' || e.key === 'ArrowDown') { setHi(S[(k + 1) % N]); e.preventDefault(); }
-  else if (e.key === 'ArrowLeft' || e.key === 'ArrowUp') { setHi(S[(k - 1 + N) % N]); e.preventDefault(); }
+  else if (e.key === 'ArrowLeft' || e.key === 'ArrowUp') { setHi(S[(k < 0 ? 0 : k - 1 + N) % N]); e.preventDefault(); }
   else if (e.key === 'PageDown') { setPage(page + 1); e.preventDefault(); }
   else if (e.key === 'PageUp') { setPage(page - 1); e.preventDefault(); }
   else if (e.key === 'Enter' || e.key === ' ') { ensureAudio(); tune(hi); e.preventDefault(); }
@@ -441,6 +457,8 @@ $('pgPrev').addEventListener('click', () => { ensureAudio(); setPage(page - 1); 
 $('pgNext').addEventListener('click', () => { ensureAudio(); setPage(page + 1); });
 $('vol').value = Math.round(vol * 100);
 $('vol').addEventListener('input', e => setVol(e.target.value / 100));
+$('mute').addEventListener('click', () => setMute(!muted));
+setMute(false);
 
 /* ---------- Mes stations ---------- */
 let editing = -1, color = COLORS[0];
