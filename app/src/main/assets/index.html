@@ -214,7 +214,7 @@ label{display:flex;flex-direction:column;gap:6px;font-size:13px;color:#c5d2de}
 <div class="sheetbg" id="shufbg">
 <section class="sheet" role="dialog" aria-label="Mode aléatoire">
 <h2>Mode aléatoire</h2>
-<p class="sub" id="shufSub">Change de radio tout seul, avec un jingle de réglage.</p>
+<p class="sub" id="shufSub">Change de radio tout seul, avec un jingle de réglage. Choisir une station à la main l'arrête.</p>
 <div class="chips" id="shufChips"></div>
 <button class="prevb" id="prevBtn" hidden></button>
 <div class="btns"><button class="b b2" id="shufOff">Désactiver</button><button class="b b1" id="shufGo">Lancer</button></div>
@@ -565,8 +565,10 @@ function info() {
     ? '<svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor"><rect x="6" y="5" width="4" height="14"/><rect x="14" y="5" width="4" height="14"/></svg>'
     : '<svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor"><path d="M7 4l13 8-13 8z"/></svg>';
 }
-function tune(i) {
+function tune(i, auto) {
   const L = list();
+  /* Choisir une station à la main arrête le mode aléatoire */
+  if (!auto && i > 0 && i !== cur && typeof shufLeft === 'function' && shufLeft() > 0) setShuffle(0);
   hi = i;
   if (i === cur && (state === 'playing' || state === 'buffering')) { draw(); return; }
   if (i !== cur) noise();
@@ -587,7 +589,7 @@ function toggle() {
   const n = list().length, g = cur || (lastOn > 0 && lastOn < n ? lastOn : (n > 1 ? 1 : 0));
   if (!g) return;
   page = pageOf(g);
-  tune(g);
+  tune(g, true);
 }
 const wheel = $('wheel');
 let drag = false, centerTap = false, sx = 0;
@@ -880,7 +882,7 @@ function shufPick() {
   const all = shufPool(), a = all.filter(i => i !== cur && i !== prevOn), p = a.length ? a : all.filter(i => i !== cur);
   return p.length ? p[Math.floor(Math.random() * p.length)] : 0;
 }
-function shufGoTo(i) { if (!i) return; page = pageOf(i); tune(i); tick(); }
+function shufGoTo(i, manual) { if (!i) return; page = pageOf(i); tune(i, !manual); tick(); }
 function shufLocal(ms) {
   clearTimeout(shufLocalT); shufLocalEnd = 0;
   if (ms > 0) {
@@ -904,7 +906,7 @@ function showShuf() {
   const left = shufLeft(), on = left > 0;
   $('shufBtn').classList.toggle('on', on);
   $('shufTxt').textContent = on ? Math.ceil(left / 60000) + '′' : '';
-  $('shufSub').textContent = on ? 'Prochaine radio dans ' + Math.ceil(left / 60000) + ' min.' : 'Change de radio tout seul, avec un jingle de réglage.';
+  $('shufSub').textContent = on ? 'Prochaine radio dans ' + Math.ceil(left / 60000) + ' min.' : 'Change de radio tout seul, avec un jingle de réglage. Choisir une station à la main l\'arrête.';
   const p = prevOn > 0 && list()[prevOn];
   $('prevBtn').hidden = !p || prevOn === cur;
   if (p) $('prevBtn').textContent = '↩ Revenir à ' + p.n;
@@ -919,7 +921,7 @@ $('shufGo').addEventListener('click', () => {
   setShuffle(shufMin); $('shufbg').classList.remove('open');
 });
 $('shufOff').addEventListener('click', () => { setShuffle(0); $('shufbg').classList.remove('open'); });
-$('prevBtn').addEventListener('click', () => { ensureAudio(); const i = prevOn; if (i > 0 && list()[i]) shufGoTo(i); showShuf(); });
+$('prevBtn').addEventListener('click', () => { ensureAudio(); const i = prevOn; if (i > 0 && list()[i]) shufGoTo(i, true); showShuf(); });
 /* Station changée par le lecteur (mode aléatoire en arrière-plan, ou radio déjà en cours à l'ouverture) */
 window.onNativeStation = url => {
   if (!url || url === 'jingle') return;

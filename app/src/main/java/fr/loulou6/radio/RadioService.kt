@@ -88,11 +88,10 @@ class RadioService : MediaSessionService() {
         schedule()
     }
 
-    /** Choix manuel d'une station : le compte à rebours repart de zéro. */
+    /** Lecture lancée depuis l'appli : on retient la station précédente (l'arrêt du mode aléatoire est décidé par l'appli). */
     fun shuffleTouch(url: String) {
         val now = session?.player?.currentMediaItem?.mediaId.orEmpty()
         if (now.isNotEmpty() && now != JINGLE && now != url) prevUrl = now
-        if (shuffleMs > 0) schedule()
     }
 
     fun shuffleLeft(): Long = if (shuffleAt > 0) maxOf(0L, shuffleAt - System.currentTimeMillis()) else 0L
