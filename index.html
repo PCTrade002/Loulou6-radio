@@ -1,0 +1,1215 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+<title>Loulou6 Radio</title>
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Loulou6">
+<meta name="theme-color" content="#0d1b2a">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Anton&family=Inter:wght@400;500;600;700&display=swap">
+<style>
+/* VOICE  : soirée d'été en ville, façon radio de jeu vidéo
+   IDEA   : la roue des radios qu'on tourne au volant
+   PICTURE: skyline au coucher de soleil derrière une roue sombre
+   COLOUR : nuit #0d1b2a, coucher de soleil, accent orange #ff7a3d
+   LAYOUT : en-tête, roue au centre, lecteur en bas */
+:root{--o:#ff7a3d;--ink:#fff;--soft:#c9cfd8;--peach:#ffd9b8}
+*{box-sizing:border-box;min-width:0;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;height:100%;overflow:hidden;background:#0d1b2a;color:var(--ink);font:16px/1.4 Inter,system-ui,sans-serif;-webkit-user-select:none;user-select:none}
+.scene{position:fixed;inset:0;transition:filter .25s}
+.scene svg{width:100%;height:100%;display:block}
+.tuning .scene{filter:blur(4px) brightness(.65) saturate(.6)}
+.app{position:relative;height:100%;display:flex;flex-direction:column}
+header{display:flex;align-items:center;justify-content:space-between;padding:12px 16px 0}
+.logo{font-family:Anton,Impact,sans-serif;font-size:22px;letter-spacing:.3px;line-height:1.1}
+.ver{display:block;font-family:Inter,system-ui,sans-serif;font-size:11px;font-weight:600;letter-spacing:0;color:rgba(255,255,255,.6)}
+.ved{color:var(--o);letter-spacing:1.5px;text-transform:uppercase;font-size:10px}
+.verfoot{text-align:center;font-size:12px;color:#8d9fb1;margin:6px 0 0}
+.icon{width:44px;height:44px;border-radius:22px;border:0;background:rgba(0,0,0,.38);color:#fff;display:grid;place-items:center;cursor:pointer}
+.stage{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;min-height:0;padding:8px 0}
+.pager{display:flex;align-items:center;gap:6px}
+.pager[hidden]{display:none}
+.pg{width:44px;height:44px;border-radius:22px;border:0;background:rgba(0,0,0,.38);color:#fff;display:grid;place-items:center;cursor:pointer}
+.dots{display:flex;align-items:center;gap:8px;padding:0 6px}
+.dot{width:8px;height:8px;border-radius:4px;background:rgba(255,255,255,.35);transition:width .2s}
+.dot.on{width:22px;background:var(--o)}
+.quote{margin:2px 18px 0;max-width:560px;min-height:2.8em;font-size:13px;line-height:1.4;font-style:italic;color:var(--peach);text-align:center;transition:opacity .6s;display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden;cursor:pointer;text-shadow:-1px -1px 0 #000,1px -1px 0 #000,-1px 1px 0 #000,1px 1px 0 #000,0 0 3px #000,0 0 6px rgba(0,0,0,.8)}
+.quote b{font-style:normal;font-weight:600;color:rgba(255,255,255,.6)}
+.quote.fade{opacity:0}
+.plabel{font-size:12px;font-weight:600;color:var(--peach);min-width:56px;max-width:44vw;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;text-align:center}
+.hbtns{display:flex;gap:8px;align-items:center}
+.sleepb{height:44px;border-radius:22px;border:0;background:rgba(0,0,0,.38);color:#fff;display:flex;align-items:center;gap:6px;padding:0 12px 0 11px;font:inherit;font-size:13px;font-weight:700;cursor:pointer}
+.sleepb.on{background:var(--o);color:#1a0e08}
+.shufb{padding:0 11px}
+.sleepb{white-space:nowrap}
+.logo{white-space:nowrap}
+.shufb span:empty{display:none}
+.prevb{width:100%;height:44px;border-radius:22px;border:1px solid #2d4660;background:transparent;color:#fff;font:inherit;font-size:14px;font-weight:600;cursor:pointer;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;padding:0 14px}
+.prevb[hidden]{display:none}
+.sheetbg{position:fixed;inset:0;background:rgba(0,0,0,.55);display:none;align-items:flex-end}
+.sheetbg.open{display:flex}
+.sheet{width:100%;background:#13263a;border-radius:24px 24px 0 0;padding:18px 18px 22px;display:flex;flex-direction:column;gap:16px}
+.sheet h2{margin:0;font-family:Anton,Impact,sans-serif;font-weight:400;font-size:24px}
+.sub{margin:-10px 0 0;font-size:13px;color:#9fb1c2}
+.stepper{display:flex;align-items:center;justify-content:center;gap:18px}
+.stp{width:52px;height:52px;border-radius:26px;border:1px solid #2d4660;background:#0d1b2a;color:#fff;font-size:26px;line-height:1;cursor:pointer}
+.mins{min-width:120px;text-align:center;font-family:Anton,Impact,sans-serif;font-size:44px;line-height:1}
+.mins small{display:block;font-family:Inter,sans-serif;font-size:13px;color:#9fb1c2;margin-top:4px}
+.chips{display:flex;gap:6px;flex-wrap:wrap;justify-content:center}
+.chip{min-width:50px;height:40px;padding:0 6px;border-radius:20px;border:1px solid #2d4660;background:transparent;color:#fff;font:inherit;font-weight:600;cursor:pointer}
+.chip[aria-pressed=true]{background:#fff;color:#0d1b2a;border-color:#fff}
+.scene.photo{background-size:cover;background-position:center}
+.scene .dim{position:absolute;inset:0;background:#000}
+h2.sec{margin:6px 0 10px;font-size:15px;font-weight:700;color:#ff9b6a}
+.bgs{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin-bottom:12px}
+.bgt{position:relative;aspect-ratio:3/4;border-radius:14px;overflow:hidden;border:3px solid transparent;padding:0;background:#16283a;cursor:pointer;color:#fff}
+.bgt[aria-pressed=true]{border-color:var(--o)}
+.bgt svg{position:absolute;inset:0;width:100%;height:100%}
+.bgt span{position:absolute;left:0;right:0;bottom:0;padding:14px 6px 6px;font:600 12px Inter,sans-serif;background:linear-gradient(transparent,rgba(0,0,0,.75));text-align:center}
+.bgt .ph{position:absolute;inset:0;background-size:cover;background-position:center}
+.bgt .plus{position:absolute;inset:0;display:grid;place-items:center;color:#c5d2de}
+.prow{display:flex;align-items:center;gap:10px;margin:0 0 8px;font-size:13px;color:#c5d2de}
+.prow input[type=range]{flex:1}
+.link{border:0;background:transparent;color:#ff9b7a;font:inherit;font-size:14px;text-decoration:underline;min-height:44px;cursor:pointer;padding:0}
+.msg{font-size:13px;color:#ffb38a;min-height:1em;margin:0 0 6px}
+.wrow{display:flex;gap:8px;align-items:center;margin-bottom:8px}
+.wrow .in{flex:1;height:44px}
+.wnum{flex:none;width:26px;font-weight:700;color:#9fb1c2;text-align:center}
+select.in{appearance:auto}
+.badge{position:relative;overflow:hidden}
+.badge img{position:absolute;inset:0;width:100%;height:100%;object-fit:contain;background:#fff;opacity:0}
+.badge img.ok{opacity:1}
+.seg{display:flex;gap:8px;margin-bottom:4px}
+.seg button{flex:1;height:44px;border-radius:22px;border:1px solid #2d4660;background:transparent;color:#fff;font:inherit;font-weight:600;cursor:pointer}
+.seg button[aria-pressed=true]{background:#fff;color:#0d1b2a;border-color:#fff}
+.grp{padding:12px 14px 6px;background:#0d1b2a;font-size:12px;font-weight:700;color:#ff9b6a}
+.wheel{position:relative;width:min(92vw,46vh);aspect-ratio:1;touch-action:none}
+.wheel svg{position:absolute;inset:0;width:100%;height:100%;overflow:visible}
+.center{position:absolute;inset:31%;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;pointer-events:none}
+.cname{font-family:Anton,Impact,sans-serif;font-size:clamp(17px,5.6vw,26px);line-height:1.05;text-wrap:balance}
+.cgenre{font-size:12px;color:var(--peach);margin-top:4px}
+.cstat{font-size:11px;font-weight:700;color:#ff9b6a;margin-top:6px}
+.card{margin:0 14px 14px;padding:14px 16px;border-radius:22px;background:rgba(10,12,18,.8);display:flex;flex-direction:column;gap:10px}
+.now{font-size:12px;font-weight:600;color:#ff9b6a;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.row{display:flex;align-items:center;gap:12px}
+.badge{flex:none;width:56px;height:56px;border-radius:50%;display:grid;place-items:center;font-family:Anton,Impact,sans-serif;font-size:15px;border:2px solid rgba(255,255,255,.5)}
+.song{font-weight:700;font-size:17px;line-height:1.25;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.artist{font-size:14px;color:var(--soft);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.grow{flex:1}
+.play{flex:none;width:54px;height:54px;border-radius:27px;border:0;background:var(--o);color:#1a0e08;display:grid;place-items:center;cursor:pointer}
+.vol{display:flex;flex-direction:row;align-items:center;gap:10px;color:var(--soft)}
+.vgrow{flex:1;display:flex}
+.mute{flex:none;width:44px;height:44px;border-radius:22px;border:0;background:rgba(255,255,255,.08);color:#fff;display:grid;place-items:center;cursor:pointer}
+.mute[aria-pressed=true]{background:var(--o);color:#1a0e08}
+.muted .vgrow{opacity:.4}
+input[type=range]{flex:1;height:36px;accent-color:var(--o)}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
+/* Mes stations */
+.panel{position:fixed;inset:0;background:#0d1b2a;overflow-y:auto;padding:12px 16px 24px;display:none}
+.panel.open{display:block}
+.ph{display:flex;align-items:center;gap:12px;margin-bottom:14px}
+h1{margin:0;font-family:Anton,Impact,sans-serif;font-weight:400;font-size:28px}
+.list{display:flex;flex-direction:column;gap:2px;border-radius:16px;overflow:hidden;margin-bottom:16px}
+.it{display:flex;align-items:center;gap:12px;padding:10px 8px 10px 14px;background:#16283a}
+.it .badge{width:42px;height:42px;font-size:12px}
+.it .n{font-weight:600}
+.it .g{font-size:13px;color:#9fb1c2;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.it .warn{color:#ffb38a}
+.ib{width:40px;height:44px;border:0;background:transparent;color:#c5d2de;display:grid;place-items:center;cursor:pointer;flex:none}
+.ib.del{color:#ff9b7a}
+form{display:flex;flex-direction:column;gap:11px;padding:16px;border-radius:18px;background:#13263a}
+.ft{font-weight:700;font-size:17px}
+label{display:flex;flex-direction:column;gap:6px;font-size:13px;color:#c5d2de}
+.in{height:48px;border-radius:12px;border:1px solid #2d4660;background:#0d1b2a;color:#fff;padding:0 14px;font:inherit;font-size:16px;-webkit-user-select:text;user-select:text}
+.in:focus{outline:2px solid var(--o);outline-offset:1px}
+.sw{display:flex;gap:10px;flex-wrap:wrap}
+.sw button{width:44px;height:44px;border-radius:22px;border:3px solid transparent;cursor:pointer}
+.sw button[aria-pressed=true]{border-color:#fff}
+.btns{display:flex;gap:10px;margin-top:4px}
+.b{flex:1;height:48px;border-radius:24px;font:inherit;font-weight:700;cursor:pointer}
+.b1{border:0;background:var(--o);color:#1a0e08}
+.b2{border:1px solid #2d4660;background:transparent;color:#fff}
+.hint{font-size:12px;color:#8d9fb1;margin:2px 0 0}
+.reset{display:block;margin:18px auto 0;border:0;background:transparent;color:#9fb1c2;font:inherit;font-size:14px;text-decoration:underline;min-height:44px;cursor:pointer}
+#intro{position:fixed;inset:0;z-index:50;background:#0d1b2a;display:flex;align-items:center;justify-content:center;transition:opacity .5s}
+#intro.out{opacity:0;pointer-events:none}
+.ilay{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:24px;text-align:center;transition:opacity .45s,transform .6s}
+.ico{position:relative;width:150px;height:150px;border-radius:50%;overflow:hidden;border:3px solid var(--o)}
+.ico img{position:absolute;left:50%;top:50%;width:216px;height:216px;transform:translate(-50%,-50%)}
+:root{--gta:#0b0b0b}
+.itl{margin-top:20px;font-family:Anton,Impact,sans-serif;color:#fff;line-height:.86;text-transform:uppercase;transform:rotate(-4deg);display:flex;flex-direction:column;align-items:center}
+.itl span{display:block;-webkit-text-stroke:7px var(--gta);paint-order:stroke fill;text-shadow:4px 5px 0 var(--gta)}
+.itl .l1{font-size:46px;letter-spacing:2px}
+.itl .l2{font-size:64px;letter-spacing:1px}
+.itl .l3{font-size:52px;letter-spacing:4px;color:var(--o)}
+.isub{margin-top:18px;font-size:13px;font-weight:600;letter-spacing:3px;color:var(--peach)}
+.itrack{position:relative;margin-top:22px;width:200px;padding-top:26px}
+.ibar{height:5px;border-radius:3px;background:rgba(255,255,255,.15);overflow:hidden}
+.ied{margin-top:10px;font-size:12px;font-weight:700;letter-spacing:4px;color:var(--o);text-transform:uppercase}
+.ibar i{display:block;height:100%;width:0;background:var(--o)}
+.bike{position:absolute;top:0;left:-20px;width:42px;height:28px}
+.bike .wh{transform-box:fill-box;transform-origin:center;animation:spin .35s linear infinite}
+@keyframes spin{to{transform:rotate(360deg)}}
+@media (prefers-reduced-motion:reduce){.scene{transition:none}}
+</style>
+</head>
+<body>
+<div class="scene" id="scene" aria-hidden="true"></div>
+<div id="intro" hidden>
+<div class="ilay iload">
+<div class="ico"><img src="icon.png" alt=""></div>
+<div class="itl" aria-label="West Coast Gang"><span class="l1">West</span><span class="l2">Coast</span><span class="l3">Gang</span></div>
+<div class="isub">LouLou &amp; Friends 2016</div>
+<div class="itrack"><svg class="bike" id="bike" viewBox="0 0 42 28" fill="none" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+<g class="wh" stroke="#fff" stroke-width="2"><circle cx="9" cy="19" r="7"/><path d="M9 12v14M2 19h14" stroke-width="1"/></g>
+<g class="wh" stroke="#fff" stroke-width="2"><circle cx="33" cy="19" r="7"/><path d="M33 12v14M26 19h14" stroke-width="1"/></g>
+<path d="M9 19l11 0 9-10M20 19l-4-11M16 8h13M29 9l4 10M14 7h5M29 9l-1-4h4" stroke="var(--o)" stroke-width="2.4"/>
+</svg><div class="ibar"><i id="ibar"></i></div></div>
+<div class="ied">Édition Vagisil</div>
+</div>
+</div>
+
+<main class="app">
+<header>
+<div class="logo">LOULOU6 RADIO<span class="ver" id="ver"></span><span class="ver ved">Édition Vagisil</span></div>
+<div class="hbtns">
+<button class="sleepb shufb" id="shufBtn" aria-label="Mode aléatoire"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 7h3.5c4 0 6 10 10 10H21M3 17h3.5c1.6 0 2.8-1.6 3.9-3.6M13.6 9.6C14.7 8 15.6 7 17 7h4M18 4l3 3-3 3M18 14l3 3-3 3"/></svg><span id="shufTxt"></span></button>
+<button class="sleepb" id="sleepBtn" aria-label="Arrêt automatique"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 14.5A8 8 0 1 1 9.5 4a6.5 6.5 0 0 0 10.5 10.5z"/></svg><span id="sleepTxt">Off</span></button>
+<button class="icon" id="openSt" aria-label="Réglages">
+<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 6h16M4 12h16M4 18h10"/></svg>
+</button>
+</div>
+</header>
+
+<div class="stage">
+<div class="wheel" id="wheel" role="listbox" aria-label="Roue des radios" tabindex="0">
+<svg id="wsvg" viewBox="0 0 350 350"></svg>
+<div class="center"><div class="cname" id="cname"></div><div class="cgenre" id="cgenre"></div><div class="cstat" id="cstat"></div></div>
+</div>
+<div class="pager" id="pager" hidden>
+<button class="pg" id="pgPrev" aria-label="Roue précédente"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M15 5l-7 7 7 7"/></svg></button>
+<div class="dots" id="dots"></div>
+<div class="plabel" id="plabel"></div>
+<button class="pg" id="pgNext" aria-label="Roue suivante"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M9 5l7 7-7 7"/></svg></button>
+</div>
+<p class="quote" id="quote" aria-live="off" title="Touche pour la suivante"></p>
+</div>
+
+<section class="card" aria-live="polite">
+<div class="now" id="now">Glisse le doigt sur la roue</div>
+<div class="row">
+<div class="badge" id="pbadge">OFF</div>
+<div class="grow"><div class="song" id="song">Radio coupée</div><div class="artist" id="artist">Choisis une station</div></div>
+<button class="play" id="play" aria-label="Lecture / arrêt"></button>
+</div>
+<div class="vol"><button class="mute" id="mute" aria-label="Couper le son" aria-pressed="false"></button><label class="vgrow"><span class="sr">Volume</span><input type="range" id="vol" min="0" max="100" value="80"></label></div>
+</section>
+</main>
+
+<div class="sheetbg" id="sheetbg">
+<section class="sheet" role="dialog" aria-label="Arrêt automatique">
+<h2>Arrêt automatique</h2>
+<p class="sub" id="sleepSub">La radio se coupera toute seule.</p>
+<div class="stepper">
+<button class="stp" id="sMinus" aria-label="Moins 5 minutes">−</button>
+<div class="mins"><span id="sMin">60</span><small>minutes</small></div>
+<button class="stp" id="sPlus" aria-label="Plus 5 minutes">+</button>
+</div>
+<div class="chips" id="chips"></div>
+<div class="btns"><button class="b b2" id="sOff">Désactiver</button><button class="b b1" id="sGo">Lancer</button></div>
+</section>
+</div>
+
+<div class="sheetbg" id="shufbg">
+<section class="sheet" role="dialog" aria-label="Mode aléatoire">
+<h2>Mode aléatoire</h2>
+<p class="sub" id="shufSub">Change de radio tout seul, avec un jingle de réglage. Choisir une station à la main l'arrête.</p>
+<div class="chips" id="shufChips"></div>
+<button class="prevb" id="prevBtn" hidden></button>
+<div class="btns"><button class="b b2" id="shufOff">Désactiver</button><button class="b b1" id="shufGo">Lancer</button></div>
+</section>
+</div>
+
+<section class="panel" id="panel" aria-label="Réglages">
+<div class="ph">
+<button class="icon" id="closeSt" aria-label="Retour"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M15 5l-7 7 7 7"/></svg></button>
+<h1>Réglages</h1>
+</div>
+<h2 class="sec">Arrière-plan</h2>
+<div class="bgs" id="bgs"></div>
+<input type="file" id="photoIn" accept="image/*" hidden>
+<div id="photoOpts" hidden>
+<label class="prow">Assombrir <input type="range" id="dimIn" min="0" max="80" value="35"></label>
+<button class="link" id="photoDel">Retirer ma photo</button>
+</div>
+<p class="msg" id="bgMsg" role="status"></p>
+<h2 class="sec">Pastilles des radios</h2>
+<div class="seg" id="seg"><button data-m="color">Couleur & sigle</button><button data-m="logo">Logo</button></div>
+<button class="link" id="relogo">Rechercher à nouveau les logos</button>
+<h2 class="sec" style="margin-top:12px">Mes roues</h2>
+<div id="wheels"></div>
+<button class="link" id="addWheel">+ Ajouter une roue</button>
+<h2 class="sec" style="margin-top:16px">Mes stations</h2>
+<div class="list" id="list"></div>
+<form id="form" novalidate>
+<div class="ft" id="ftitle">Nouvelle station</div>
+<label>Nom<input class="in" id="fn" maxlength="40" required></label>
+<label>Style (facultatif)<input class="in" id="fg" maxlength="40"></label>
+<label>Sigle sur la roue (4 lettres max)<input class="in" id="ft" maxlength="4"></label>
+<label>Adresse du flux (mp3, aac, m3u8)<input class="in" id="fu" type="url" inputmode="url" placeholder="https://…/stream.mp3"></label>
+<label>Logo : adresse d'une image (facultatif)<input class="in" id="flogo" type="url" inputmode="url" placeholder="https://…/logo.png"></label>
+<label>Titre en cours via une API (facultatif)<input class="in" id="fnp" type="url" inputmode="url" placeholder="https://api.radioking.io/widget/radio/…/track/current?format=text"></label>
+<label>Roue<select class="in" id="fw"></select></label>
+<div class="hint">Sur le site de la radio : appui long sur le bouton du lecteur ou le lien « écouter » → copier l'adresse du lien.</div>
+<div><div style="font-size:13px;color:#c5d2de;margin-bottom:8px">Couleur</div><div class="sw" id="sw"></div></div>
+<p class="msg" id="fmsg" role="status"></p>
+<div class="btns"><button type="button" class="b b2" id="fcancel">Annuler</button><button type="submit" class="b b1">Enregistrer</button></div>
+</form>
+<p class="verfoot" id="verfoot"></p>
+<button class="reset" id="reset">Remettre les stations d'origine</button>
+</section>
+
+<script>
+/*
+ * Loulou6 Radio : toute l'interface de l'appli.
+ *
+ * Fonctionnement général
+ * - Cette page tourne dans une WebView (MainActivity.kt). Le son, lui, est joué par
+ *   ExoPlayer dans RadioService.kt, ce qui permet d'écouter écran éteint.
+ * - La page parle au natif via window.AndroidRadio (NATIVE ci-dessous) :
+ *     play(url, nom, style), stop(), setVolume(0..1), tick() (vibration),
+ *     setSleep(min), sleepLeft(), setShuffle(min, stationsJSON), shuffleLeft(),
+ *     httpGet(id, url), appVersion(), takeIntro().
+ * - Le natif répond en appelant des fonctions globales de la page :
+ *     onNativeState('idle'|'buffering'|'playing'|'error'), onNativeTitle(titre),
+ *     onNativeStation(url), onHttp(id, texte), onBack().
+ * - Ouverte dans un simple navigateur (sans NATIVE), la page se débrouille seule :
+ *   lecture avec <audio>, minuteries en JavaScript. Pratique pour tester.
+ *
+ * Données (localStorage, préfixe « rw- ») : stations, noms des roues, dernière station,
+ * station précédente, volume, minuterie, arrière-plan, photo, mode des pastilles, logos trouvés.
+ *
+ * Numérotation : list() = [OFF, ...st]. Un « index global » g vaut 0 pour « aucune radio »
+ * et i + 1 pour la station st[i]. cur = station en lecture, hi = station surlignée sur la roue.
+ */
+{
+const NATIVE = window.AndroidRadio || null;
+/*
+ * Stations d'origine. Champs :
+ *   w  numéro de roue (0 = première)      n  nom            g  style (sous-titre)
+ *   t  sigle (4 lettres max)              c  couleur        u  adresse du flux
+ *   alt flux de secours (essayé si u échoue)   d  site web (sert à trouver le logo)
+ *   np API « titre en cours » (RadioKing, radio.co, laut.fm…)   logo  image saisie à la main
+ */
+const DEF = [
+  /* Roue 1 · Électro & groove */
+  {w:1, n:'NTI', g:'Mix & Dance · Nantes 93.4', t:'NTI', c:'#1565c0', u:'http://streaming.radionti.com/nti-128.mp3', alt:'https://proxy.webradio.tools/streaming.radionti.com:80/nti-128.mp3', d:'radionti.com'},
+  {w:1, n:'Radio Nova', g:'Éclectique, groove', t:'NOVA', c:'#d81b60', u:'https://novazz.ice.infomaniak.ch/novazz-128.mp3', alt:'http://novazz.ice.infomaniak.ch/novazz-128.mp3', d:'nova.fr'},
+  {w:1, n:'Radio Meuh', g:'Électro, groove', t:'MEUH', c:'#e0a100', u:'http://radiomeuh.ice.infomaniak.ch/radiomeuh-128.mp3', alt:'https://radiomeuh2.ice.infomaniak.ch/radiomeuh2-128.mp3', d:'radiomeuh.com'},
+  {w:1, n:'BOM Psytrance', g:'Psytrance · 1.FM', t:'PSY', c:'#00897b', u:'https://strm112.1.fm/psytrance_mobile_mp3', alt:'http://strm112.1.fm/psytrance_mobile_mp3', d:'1.fm'},
+  {w:1, n:'La Patate Douce', g:'Disco-funk, afro-soul, house', t:'PAT', c:'#ff7043', u:'https://listen.radioking.com/radio/285742/stream/472984', np:'https://api.radioking.io/widget/radio/la-patate-douce/track/current?format=text', d:'lapatatedouceradio.com'},
+  {w:1, n:'Groove Cabane', g:'Funk, soul', t:'GRV', c:'#f4511e', u:'https://listen.radioking.com/radio/314264/stream/361499', np:'https://api.radioking.io/widget/radio/groove-cabane/track/current?format=text'},
+  {w:1, n:'FIP', g:'Éclectique, sans pub', t:'FIP', c:'#e2007a', u:'https://icecast.radiofrance.fr/fip-midfi.mp3', alt:'https://icecast.radiofrance.fr/fip-hifi.aac'},
+  {w:1, n:'SomaFM Heavyweight Reggae', g:'Reggae roots', t:'SOMA', c:'#00695c', u:'https://ice5.somafm.com/reggae-256-mp3', alt:'http://ice5.somafm.com/reggae-256-mp3', d:'somafm.com'},
+  /* Roue 2 · Rock, jazz & radios locales */
+  {w:2, n:'RKS', g:"L'esprit grenoblois · 97.0", t:'RKS', c:'#0f7c8c', u:'http://rocket.streamradio.fr:8024/stream', alt:'https://vps.cbad.fr/rks.dab', d:'radiorks.com'},
+  {w:2, n:"Prun'", g:'Radio étudiante · Nantes', t:'PRUN', c:'#8e24aa', u:'https://www.prun.net/stream', d:'prun.net'},
+  {w:2, n:'Radio Sainte-Baume', g:'Pop, hits · Var 88.9', t:'RSB', c:'#e2462f', u:'', np:'https://api.radioking.io/widget/radio/radio-sainte-baume/track/current?format=text', d:'radiosaintebaume.com'},
+  {w:2, n:'Radio Rennes', g:'Rock, jazz, blues, celtique, world · 100.8', t:'RENN', c:'#283593', u:'http://stream4.vestaradio.com/RADIORENNES', d:'radiorennes.fr'},
+  {w:2, n:'OÜI FM Alternatif', g:'Rock alternatif, métal', t:'OUI', c:'#c62828', u:'http://ouifm2.ice.infomaniak.ch/ouifm2.mp3', alt:'http://alternatif.stream.ouifm.fr/ouifm2.mp3', d:'ouifm.fr'},
+  {w:2, n:'Couleur 3', g:'Rock, alternatif · Suisse', t:'C3', c:'#ef6c00', u:'https://stream.srg-ssr.ch/m/couleur3/mp3_128', alt:'http://stream.srg-ssr.ch/m/couleur3/mp3_128'},
+  {w:2, n:'Canal B', g:'Radio libre · Rennes 94', t:'CANB', c:'#00897b', u:'http://stream.levillage.org/canalb', alt:'http://stream.levillage.org/canalb?', d:'canalb.fr'},
+  {w:2, n:'Radio Grenouille', g:'Culturelle & campus · Marseille', t:'GREN', c:'#43a047', u:'http://live.radiogrenouille.com/live', d:'radiogrenouille.com'},
+  /* Roue 3 · GTA Los Santos */
+  {w:3, n:'Worldwide FM', g:'Éclectique, jazz, soul · ≈ WorldWide FM', t:'WWFM', c:'#212121', u:'https://worldwide-fm.radiocult.fm/stream', d:'worldwidefm.net'},
+  {w:3, n:'dublab', g:'Beats, électro L.A. · ≈ FlyLo FM', t:'DUB', c:'#7cb342', u:'http://dublab.out.airtime.pro:8000/dublab_a', d:'dublab.com'},
+  {w:3, n:'Sensimedia Hip Hop', g:'Rap · ≈ Radio Los Santos', t:'SENS', c:'#6a1b9a', u:'https://sensihiphop.radioca.st/stream'},
+  {w:3, n:'Radio Woodstock', g:'Classic rock · ≈ Los Santos Rock Radio', t:'WOOD', c:'#8d6e63', u:'https://stream.revma.ihrhls.com/zc7332', d:'radiowoodstock.com'},
+  {w:3, n:'Real Punk Radio', g:'Punk · ≈ Channel X', t:'PUNK', c:'#d32f2f', u:'http://149.56.155.73:8080/stream', d:'realpunkradio.com'},
+  {w:3, n:'TEKnival Radio', g:'Techno · ≈ Los Santos Underground', t:'TEK', c:'#37474f', u:'https://listen.teknivalradio.com/listen/teknivalradio/radio.mp3', d:'teknivalradio.com'},
+  {w:3, n:'La Suavecita', g:'Regional mexicano · Los Angeles · ≈ East Los FM', t:'SUAV', c:'#2e7d32', u:'https://playerservices.streamtheworld.com/api/livestream-redirect/KVVAFM.mp3', alt:'http://27143.live.streamtheworld.com:3690/KVVAFM.mp3', d:'lasuavecita.com'},
+  {w:3, n:'Funky Radio', g:'Soul, funk · ≈ The Lowdown 91.1', t:'FUNK', c:'#ef6c00', u:'https://funkyradio.streamingmedia.it/play.mp3'},
+  /* Roue 4 · GTA Vice City */
+  {w:4, n:'Yacht Rock Miami', g:'Soft rock, ballades · ≈ Emotion 98.3', t:'YACH', c:'#00acc1', u:'https://usa20.fastcast4u.com:4100/1753014835'},
+  {w:4, n:'Nightride FM', g:'Synthwave, new wave · ≈ Wave 103', t:'NITE', c:'#8e24aa', u:'https://stream.nightride.fm/nightride.mp3', d:'nightride.fm'},
+  {w:4, n:'Italoradio.fm', g:'Italo-disco, pop 80s · ≈ Flash FM', t:'ITAL', c:'#e91e63', u:'http://cc6.beheerstream.com:8102/stream', d:'italoradio.fm'},
+  {w:4, n:'Disco Factory FM', g:'Disco, funk · ≈ Fever 105', t:'DISC', c:'#fdd835', u:'https://s5.radio.co/s253044a7a/listen', np:'https://public.radio.co/api/v2/s253044a7a/track/current'},
+  {w:4, n:'TotalRock', g:'Hard rock, métal · ≈ V-Rock', t:'ROCK', c:'#424242', u:'https://s3.citrus3.com:8056/stream', d:'totalrock.com'},
+  {w:4, n:'Poolsuite FM', g:'Pop ensoleillée · ambiance Miami', t:'POOL', c:'#ff8a65', u:'https://s5.radio.co/sc9cb59935/listen', np:'https://public.radio.co/api/v2/sc9cb59935/track/current', d:'poolsuite.net'},
+  {w:4, n:'SomaFM Underground 80s', g:'Synthpop, new wave · ≈ Wave 103', t:'U80', c:'#5e35b1', u:'https://ice1.somafm.com/u80s-128-mp3', alt:'http://ice2.somafm.com/u80s-128-mp3', d:'somafm.com'},
+  {w:4, n:'GTA Radio', g:'Morceaux des radios de GTA', t:'GTA', c:'#43a047', u:'https://stream.laut.fm/gta-classics', np:'https://api.laut.fm/station/gta-classics/current_song'},
+  /* Roue 5 · GTA San Andreas */
+  {w:5, n:'MRG.fm Planet Hip Hop', g:'Rap · ≈ Radio Los Santos', t:'MRG', c:'#4e342e', u:'http://listen.mrg.fm:8100/stream', d:'mrg.fm'},
+  {w:5, n:'International Rare Groove', g:'Rare groove, funk · ≈ Master Sounds 98.3', t:'IRG', c:'#bf360c', u:'https://s131.radiolize.com/radio/8110/radio.mp3'},
+  {w:5, n:'King Dub Radio', g:'Reggae, dub · ≈ K-Jah West', t:'KDUB', c:'#2e7d32', u:'http://london-dedicated.myautodj.com:8862/stream'},
+  {w:5, n:'The Funky Channel', g:'Funk, P-funk · ≈ Bounce FM', t:'FNKC', c:'#f57c00', u:'http://cast3.my-control-panel.com:8170/stream'},
+  {w:5, n:'Deeper Shades of House', g:'House · ≈ SF-UR', t:'HOUS', c:'#0277bd', u:'https://andromeda.housejunkie.ca/radio/8000/radio.mp3', d:'housejunkie.ca'},
+  {w:5, n:'KEXP', g:'Rock alternatif · ≈ Radio X', t:'KEXP', c:'#c2185b', u:'https://kexp.streamguys1.com/kexp160.aac', d:'kexp.org'},
+  {w:5, n:'Latina', g:'Salsa, reggaeton, bachata · Paris', t:'LAT', c:'#e53935', u:'https://start-latina.ice.infomaniak.ch/start-latina-high.mp3', alt:'http://broadcast.infomaniak.ch/start-latina-high.mp3', d:'latina.fr'},
+  {w:5, n:'La Mega 97.9', g:'Salsa, reggaeton, bachata · New York', t:'MEGA', c:'#00897b', u:'https://liveaudio.lamusica.com/NY_WSKQ_icy', d:'lamusica.com'},
+  {w:0, n:"L'Autre Radio", g:'Associative · Mayenne 107.9', t:'AUTR', c:'#7b1fa2', u:'http://diffusion.lafrap.fr/lautredirect.mp3', alt:'http://80.82.229.202:8000/lautredirect.mp3', d:'lautreradio.fr'},
+  {w:0, n:'Radio Phénix', g:'Radio campus · Caen 92.7', t:'PHNX', c:'#ef6c00', u:'https://live.radio-campus.org:8002/caen.mp3', alt:'http://www.radiocampus.fr/audio/live/radio-phenix', d:'phenix.fm'},
+  {w:0, n:'GRRIF', g:'Rock, électro, indie · Suisse', t:'GRRF', c:'#c62828', u:'https://grrif.ice.infomaniak.ch/grrif-high.mp3', alt:'http://grrif.ice.infomaniak.ch/grrif-128.aac', d:'grrif.ch'},
+  {w:0, n:'AirZen Radio', g:'Radio 100 % positive · bien-être', t:'AIRZ', c:'#00897b', u:'https://streams.airzen.fr', alt:'http://n22a-eu.rcs.revma.com/vuumdncf368uv', d:'airzen.fr'},
+  {w:0, n:'La Belle Aventure', g:'Éclectique, chanson, rock · sans pub', t:'LBA', c:'#f9a825', u:'https://flux.radiolabelleaventure.com/listen/radio_la_belle_aventure/radio.mp3', alt:'https://flux.radiolabelleaventure.com/listen/radio_la_belle_aventure/radio96.mp3', d:'radiolabelleaventure.com'},
+];
+const COLORS = ['#ff7a3d','#7b2d8e','#e0a100','#0f7c8c','#e2462f','#1565c0','#2e7d32','#d81b60'];
+/* Pseudo-station d'index 0 : « radio coupée ». */
+const OFF = {n:'Aucune radio', g:'', t:'–', c:'#3a4450', u:''};
+const $ = id => document.getElementById(id);
+const esc = s => String(s).replace(/[&<>"']/g, ch => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[ch]));
+/* Lecture/écriture JSON dans localStorage, sans jamais planter (stockage plein ou désactivé). */
+const get = (k, d) => { try { const v = localStorage.getItem(k); return v === null ? d : JSON.parse(v); } catch (e) { return d; } };
+const put = (k, v) => { try { localStorage.setItem(k, JSON.stringify(v)); } catch (e) {} };
+
+const DEF_LABELS = ['Meilleur Pote', 'Électro & groove', 'Rock & radios locales', 'GTA · Los Santos', 'GTA · Vice City', 'GTA · San Andreas'];
+/* Chargement des stations. Changer le suffixe de la clé (13) remet tout le monde aux valeurs d'origine ;
+   pour des changements ciblés, on préfère les petites migrations ci-dessous, qui gardent les réglages. */
+let st = get('rw-stations13', null);
+if (!Array.isArray(st) || !st.length) st = DEF.map(x => ({...x}));
+st.forEach(s => { if (!(s.w >= 0)) s.w = 0; });
+/* Stations remplacées : Radio Nopal → La Suavecita, Synthetic FM (coupures) → SomaFM Underground 80s,
+   Radio Caroline → Latina. Les autres ne bougent pas. */
+{ let ch = false;
+  [['Radio Nopal', 'La Suavecita'], ['Synthetic FM', 'SomaFM Underground 80s'], ['Radio Caroline', 'Latina']].forEach(([a, b]) => {
+    const k = st.findIndex(s => s.n === a), nw = DEF.find(s => s.n === b);
+    if (k >= 0 && nw) { st[k] = {...nw, w: st[k].w}; ch = true; }
+  });
+  if (ch) put('rw-stations13', st); }
+/* Ajout de La Mega 97.9 (New York) sur la roue San Andreas, s'il reste de la place. */
+{ const lab = get('rw-labels13', null), m = DEF.find(s => s.n === 'La Mega 97.9');
+  let w = Array.isArray(lab) ? lab.indexOf('GTA · San Andreas') : -1; if (w < 0) w = m.w;
+  if (!get('rw-mega', 0) && !st.some(s => s.n === m.n) && st.filter(s => s.w === w).length < 8) { st.push({...m, w}); put('rw-stations13', st); }
+  put('rw-mega', 1); }
+/* Ajout de La Belle Aventure sur la roue « Meilleur Pote », s'il reste de la place. */
+{ const lab = get('rw-labels13', null), m = DEF.find(s => s.n === 'La Belle Aventure');
+  let w = Array.isArray(lab) ? lab.indexOf('Meilleur Pote') : -1; if (w < 0) w = m.w;
+  if (!get('rw-lba', 0) && Array.isArray(lab) && lab.includes('Meilleur Pote') && !st.some(s => s.n === m.n) && st.filter(s => s.w === w).length < 8) { st.push({...m, w}); put('rw-stations13', st); }
+  if (Array.isArray(lab) && lab.includes('Meilleur Pote')) put('rw-lba', 1); }
+let labels = get('rw-labels13', null);
+if (!Array.isArray(labels) || !labels.length) labels = DEF_LABELS.slice();
+const saveSt = () => { put('rw-stations13', st); put('rw-labels13', labels); };
+/* Nouvelle roue « Meilleur Pote » en première position : les autres roues reculent d'un cran */
+if (!get('rw-mp', 0) && !labels.includes('Meilleur Pote')) {
+  st.forEach(s => { s.w += 1; });
+  labels.unshift('Meilleur Pote');
+  DEF.filter(s => s.w === 0).forEach(s => { if (!st.some(x => x.n === s.n)) st.push({...s}); });
+  saveSt();
+}
+put('rw-mp', 1);
+let cur = 0, hi = 0, state = 'idle', title = '', lastOn = get('rw-last', 1), prevOn = get('rw-prev', 0), vol = get('rw-vol', 0.8);
+const list = () => [OFF, ...st];
+
+/* ---------- lecture ---------- */
+/* Lecteur de secours, utilisé seulement hors de l'appli (navigateur). */
+const au = new Audio();
+au.addEventListener('playing', () => setState('playing'));
+au.addEventListener('waiting', () => setState('buffering'));
+au.addEventListener('error', () => { if (au.getAttribute('src')) setState('error'); });
+let muted = false;
+const ICON_ON = '<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 9v6h4l5 4V5L8 9z"/><path d="M16 9a4 4 0 0 1 0 6M18.5 6.5a8 8 0 0 1 0 11"/></svg>';
+const ICON_OFF = '<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 9v6h4l5 4V5L8 9z"/><path d="M16 9l5 6M21 9l-5 6"/></svg>';
+function applyVol() { const v = muted ? 0 : vol; if (NATIVE) NATIVE.setVolume(v); else au.volume = v; }
+function setVol(v) { vol = v; put('rw-vol', v); if (muted && v > 0) setMute(false); else applyVol(); }
+function setMute(m) {
+  muted = m; applyVol();
+  const b = document.getElementById('mute');
+  if (b) { b.innerHTML = m ? ICON_OFF : ICON_ON; b.setAttribute('aria-pressed', m); b.setAttribute('aria-label', m ? 'Remettre le son' : 'Couper le son'); }
+  document.querySelector('.vol') && document.querySelector('.vol').classList.toggle('muted', m);
+}
+/* Lance le flux principal, ou le flux de secours si alt est vrai. */
+let tryingAlt = false;
+function playP(s, alt) {
+  tryingAlt = !!alt;
+  state = 'buffering';
+  const url = alt ? s.alt : s.u;
+  if (NATIVE) NATIVE.play(url, s.n, s.g || '');
+  else {
+    /* Version web en https : le navigateur bloque les flux en http, on tente donc la même adresse en https. */
+    au.src = location.protocol === 'https:' ? url.replace(/^http:/, 'https:') : url;
+    au.play().catch(() => setState('error'));
+    /* Écran de verrouillage et centre de contrôle (iPhone, Android) */
+    if ('mediaSession' in navigator) {
+      try {
+        navigator.mediaSession.metadata = new MediaMetadata({ title: s.n, artist: s.g || 'Loulou6 Radio', artwork: [{ src: 'icon-512.png', sizes: '512x512', type: 'image/png' }] });
+        navigator.mediaSession.setActionHandler('play', () => toggle());
+        navigator.mediaSession.setActionHandler('pause', () => toggle());
+        navigator.mediaSession.setActionHandler('stop', () => tune(0, true));
+      } catch (e) {}
+    }
+  }
+}
+function stopP() {
+  clearTimeout(npTimer);
+  if (NATIVE) NATIVE.stop();
+  else { au.pause(); au.removeAttribute('src'); au.load(); }
+  state = 'idle';
+}
+/* Reçoit l'état du lecteur. En cas d'erreur sur le flux principal, on bascule une fois
+   sur le flux de secours avant d'afficher « Flux indisponible ». */
+function setState(s) {
+  if (cur === 0 || state === 'nourl') return;
+  const p = list()[cur];
+  if (s === 'error' && !tryingAlt && p && p.alt) { playP(p, true); draw(); return; }
+  state = s; draw();
+}
+window.onNativeState = s => setState(s);
+/* Titre en cours : deux sources.
+   1. ICY : le titre envoyé dans le flux lui-même (prioritaire, arrive via onNativeTitle).
+   2. np  : l'API de la plateforme, interrogée toutes les 20 s quand le flux ne donne rien. */
+let icyTitle = '', npTimer = null, npSeq = 0;
+const npCb = {};
+window.onNativeTitle = t => { icyTitle = t || ''; if (icyTitle) title = icyTitle; info(); };
+window.onHttp = (id, body) => { const f = npCb[id]; delete npCb[id]; if (f) f(body); };
+/* Requête HTTP : par le natif dans l'appli (pas de blocage CORS), sinon fetch(). */
+function httpGet(url, cb) {
+  if (NATIVE && NATIVE.httpGet) { const id = ++npSeq; npCb[id] = cb; NATIVE.httpGet(id, url); }
+  else fetch(url).then(r => r.text()).then(cb).catch(() => cb(''));
+}
+/* Titre en cours publié par la plateforme de la radio (texte « Artiste - Titre » ou JSON) */
+function parseNP(body) {
+  body = (body || '').trim(); if (!body) return '';
+  if (body[0] !== '{' && body[0] !== '[') return body.length < 200 && body.indexOf('<') < 0 ? body : '';
+  try {
+    const j = JSON.parse(body); let artist = '', song = '';
+    const walk = (o, d) => {
+      if (!o || typeof o !== 'object' || d > 4) return;
+      for (const k in o) {
+        const v = o[k], lk = k.toLowerCase();
+        if (typeof v === 'string') {
+          if (!song && (lk === 'title' || lk === 'song' || lk === 'track')) song = v;
+          if (!artist && (lk === 'artist' || lk === 'artist_name' || lk === 'artistname')) artist = v;
+        } else if (v && typeof v === 'object') {
+          if (!artist && lk === 'artist' && typeof v.name === 'string') artist = v.name;
+          walk(v, d + 1);
+        }
+      }
+    };
+    walk(j, 0);
+    return artist && song ? artist + ' - ' + song : song;
+  } catch (e) { return ''; }
+}
+function npPoll() {
+  clearTimeout(npTimer);
+  const s = list()[cur];
+  if (!cur || !s || !s.np || (state !== 'playing' && state !== 'buffering')) return;
+  httpGet(s.np, body => { const t = parseNP(body); if (t && !icyTitle && list()[cur] === s) { title = t; info(); } });
+  npTimer = setTimeout(npPoll, 20000);
+}
+
+/* ---------- grésillement entre deux stations ----------
+   Bruit blanc filtré de 0,45 s, généré à la volée (Web Audio), plus fort quand le volume est haut. */
+let ac = null;
+function ensureAudio() {
+  if (!ac) { try { ac = new (window.AudioContext || window.webkitAudioContext)(); } catch (e) {} }
+  if (ac && ac.state === 'suspended') ac.resume();
+}
+function noise() {
+  if (!ac) return;
+  const len = Math.floor(ac.sampleRate * .45), b = ac.createBuffer(1, len, ac.sampleRate), d = b.getChannelData(0);
+  for (let i = 0; i < len; i++) d[i] = Math.random() * 2 - 1;
+  const src = ac.createBufferSource(); src.buffer = b;
+  const f = ac.createBiquadFilter(); f.type = 'bandpass'; f.frequency.value = 2200; f.Q.value = .6;
+  const g = ac.createGain(), t = ac.currentTime;
+  g.gain.setValueAtTime(.0001, t);
+  g.gain.exponentialRampToValueAtTime(.03 + .17 * vol, t + .03);
+  g.gain.exponentialRampToValueAtTime(.0001, t + .45);
+  src.connect(f); f.connect(g); g.connect(ac.destination); src.start();
+}
+function tick() { try { if (NATIVE) NATIVE.tick(); else if (navigator.vibrate) navigator.vibrate(12); } catch (e) {} }
+
+/* ---------- logos ---------- */
+/* Mode des pastilles (« logo » ou « color ») et logos déjà trouvés, par nom de station.
+   La recherche se fait une station à la fois (file lookQ) pour ne pas inonder le réseau. */
+let badgeMode = get('rw-badge2', 'logo'), logoCache = get('rw-logos2', {});
+const lookQ = []; let lookBusy = false;
+const hostOf = u => { try { return new URL(u).host.replace(/^www\./, ''); } catch (e) { return ''; } };
+const norm = x => String(x || '').normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase().replace(/[^a-z0-9]+/g, '');
+/* Une image n'est affichée qu'une fois chargée et assez grande (évite les icônes génériques de 16 px) */
+let logoOk = {};
+function checked(url) {
+  if (!url) return '';
+  if (url in logoOk) return logoOk[url] ? url : '';
+  logoOk[url] = false;
+  const im = new Image();
+  im.onload = () => { if (im.naturalWidth >= 40) { logoOk[url] = true; draw(); if (typeof panel !== 'undefined' && panel.classList.contains('open')) renderList(); } };
+  im.src = url;
+  return '';
+}
+const siteIcon = d => 'https://www.google.com/s2/favicons?sz=128&domain=' + encodeURIComponent(d);
+/* Candidats, du plus fiable au moins fiable : logo saisi, icône haute définition du site, résultats de l'annuaire, favicon Google */
+function logoCands(s) {
+  const c = [];
+  if (s.logo) c.push(s.logo);
+  if (s.d) c.push('https://' + s.d + '/apple-touch-icon.png', 'https://www.' + s.d + '/apple-touch-icon.png');
+  if (Array.isArray(logoCache[s.n])) c.push(...logoCache[s.n]);
+  if (s.d) c.push(siteIcon(s.d));
+  return c;
+}
+function logoOf(s) {
+  if (badgeMode !== 'logo' || !s || !s.u && !s.logo) return '';
+  if (!s.logo && !(s.n in logoCache) && !lookQ.includes(s)) { lookQ.push(s); setTimeout(runLook, 0); }
+  let best = '';
+  for (const u of logoCands(s)) { const ok = checked(u); if (ok && !best) best = ok; }
+  return best;
+}
+/* Annuaire public Radio Browser (plusieurs serveurs) : recherche par adresse du flux, puis par nom */
+const RB = ['de1', 'fi1', 'nl1', 'at1'];
+function rbGet(path, cb, k = 0) {
+  if (k >= RB.length) { cb([]); return; }
+  httpGet('https://' + RB[k] + '.api.radio-browser.info/json/' + path, body => {
+    let arr = null; try { arr = JSON.parse(body); } catch (e) {}
+    if (Array.isArray(arr)) cb(arr); else rbGet(path, cb, k + 1);
+  });
+}
+/* Garde les résultats de l'annuaire qui correspondent vraiment : même serveur de flux, même nom, ou nom proche. */
+function rbPick(arr, s) {
+  const hs = [hostOf(s.u), hostOf(s.alt || '')].filter(Boolean), n = norm(s.n), out = [];
+  const add = r => { if (r.favicon && !out.includes(r.favicon)) out.push(r.favicon); const h = hostOf(r.homepage || ''); if (h && !out.includes(siteIcon(h))) out.push(siteIcon(h)); };
+  arr.filter(r => hs.some(x => hostOf(r.url_resolved || '') === x || hostOf(r.url || '') === x)).forEach(add);
+  arr.filter(r => norm(r.name) === n).forEach(add);
+  arr.filter(r => n.length > 3 && (norm(r.name).includes(n) || n.includes(norm(r.name)) && norm(r.name).length > 3)).slice(0, 3).forEach(add);
+  return out;
+}
+function runLook() {
+  if (lookBusy || !lookQ.length) return;
+  lookBusy = true;
+  const s = lookQ.shift(), found = [];
+  const finish = () => {
+    logoCache[s.n] = found.slice(0, 6); put('rw-logos2', logoCache);
+    lookBusy = false;
+    if (found.length) { draw(); if (typeof panel !== 'undefined' && panel.classList.contains('open')) renderList(); }
+    runLook();
+  };
+  const byName = () => rbGet('stations/search?limit=30&hidebroken=true&order=votes&reverse=true&name=' + encodeURIComponent(s.n), arr => {
+    rbPick(arr, s).forEach(u => { if (!found.includes(u)) found.push(u); });
+    finish();
+  });
+  if (s.u) rbGet('stations/byurl?url=' + encodeURIComponent(s.u), arr => { rbPick(arr.map(r => ({...r, name: s.n})), s).forEach(u => found.push(u)); byName(); });
+  else byName();
+}
+const badgeHtml = s => { const l = logoOf(s); return esc(s.t) + (l ? `<img src="${esc(l)}" alt="" onload="this.classList.add('ok')" onerror="this.remove()">` : ''); };
+
+/* ---------- roue ---------- */
+/* Roue dessinée en SVG (repère 350 × 350) : centre C, rayon R des pastilles. PER = 8 stations max par roue. */
+const svg = $('wsvg'), C = 175, R = 128;
+const PER = 8;
+let page = 0;
+const pages = () => Math.max(1, labels.length, ...st.map(s => s.w + 1));
+const pageOf = g => g > 0 && st[g - 1] ? st[g - 1].w : page;
+const countIn = (p, skip = -1) => st.filter((s, i) => s.w === p && i !== skip).length;
+const wname = p => labels[p] || 'Roue ' + (p + 1);
+/* emplacements de la roue affichée : 0 = OFF, puis les stations de la page (index globaux) */
+const slots = () => { const a = []; st.forEach((s, i) => { if (s.w === page) a.push(i + 1); }); return a; };
+const pos = (i, N) => { const a = -Math.PI / 2 + i * 2 * Math.PI / N; return [C + R * Math.cos(a), C + R * Math.sin(a)]; };
+/* Redessine toute la roue (pastilles, logos, surbrillance, pastille « en direct ») puis le lecteur. */
+function draw() {
+  if (page > pages() - 1) page = pages() - 1;
+  const L = list(), S = slots(), N = S.length, bs = Math.min(40, Math.PI * R / N * .74);
+  let h = `<circle cx="175" cy="175" r="173" fill="rgba(8,10,16,.6)" stroke="rgba(255,255,255,.14)" stroke-width="2"/>`;
+  for (let i = 0; i < N; i++) h += `<line x1="175" y1="4" x2="175" y2="18" stroke="rgba(255,255,255,.5)" stroke-width="2" transform="rotate(${((i + .5) * 360 / N).toFixed(2)} 175 175)"/>`;
+  h += `<circle cx="175" cy="175" r="${(R - bs - 12).toFixed(1)}" fill="rgba(8,10,16,.86)" stroke="rgba(255,255,255,.1)"/>`;
+  S.forEach((g, i) => {
+    const s = L[g], [x, y] = pos(i, N), on = g === hi, r = on ? bs * 1.18 : bs, fs = r * (s.t.length > 3 ? .42 : .52);
+    h += `<g transform="translate(${x.toFixed(1)} ${y.toFixed(1)})" opacity="${on || g === cur ? 1 : .8}">`
+      + (on ? `<circle r="${(r + 6).toFixed(1)}" fill="rgba(255,122,61,.28)" stroke="#ff7a3d" stroke-width="3"/>` : '')
+      + `<circle r="${r.toFixed(1)}" fill="${esc(s.c)}" stroke="rgba(255,255,255,.55)" stroke-width="2"/>`
+      + `<text text-anchor="middle" dominant-baseline="central" font-family="Anton,Impact,sans-serif" font-size="${fs.toFixed(1)}" fill="#fff">${esc(s.t)}</text>`
+      + (logoOf(s) ? `<clipPath id="cp${g}"><circle r="${(r - 1).toFixed(1)}"/></clipPath><circle r="${(r - 1).toFixed(1)}" fill="#fff" opacity="0"/><image href="${esc(logoOf(s))}" x="${(-r * .8).toFixed(1)}" y="${(-r * .8).toFixed(1)}" width="${(r * 1.6).toFixed(1)}" height="${(r * 1.6).toFixed(1)}" clip-path="url(#cp${g})" preserveAspectRatio="xMidYMid meet" opacity="0" onload="this.setAttribute('opacity',1);this.previousElementSibling.setAttribute('opacity',1)" onerror="this.remove()"/>` : '')
+      + (g === cur && g && state === 'playing' ? `<circle cx="${(r * .72).toFixed(1)}" cy="${(-r * .72).toFixed(1)}" r="5" fill="#ff7a3d" stroke="#0d1b2a" stroke-width="2"/>` : '')
+      + `</g>`;
+  });
+  svg.innerHTML = h;
+  pager();
+  info();
+}
+function pager() {
+  const n = pages();
+  $('pager').hidden = n < 2;
+  $('dots').innerHTML = Array.from({length: n}, (_, k) => `<span class="dot${k === page ? ' on' : ''}"></span>`).join('');
+  $('plabel').textContent = wname(page);
+}
+function setPage(p) {
+  const n = pages(); if (n < 2) return;
+  page = (p + n) % n;
+  hi = cur && pageOf(cur) === page ? cur : 0;
+  noise(); tick(); draw();
+}
+const STATUS = {idle:'Arrêtée', buffering:'Connexion…', playing:'● EN DIRECT', error:'Flux indisponible', nourl:'Flux à renseigner'};
+/* Met à jour le bloc du bas : station surlignée, état, titre en cours et bouton lecture. */
+function info() {
+  const L = list(), s = L[hi] || OFF, p = L[cur] || OFF;
+  $('cname').textContent = hi ? s.n : wname(page);
+  $('cgenre').textContent = hi ? s.g || '' : '';
+  $('cstat').textContent = !hi ? (pages() > 1 ? 'Glisse ou change de roue' : 'Glisse sur la roue') : hi !== cur ? 'Relâche pour écouter' : (cur ? STATUS[state] || '' : '');
+  const b = $('pbadge'); b.innerHTML = cur ? badgeHtml(p) : esc(p.t); b.style.background = p.c;
+  let song, artist;
+  if (!cur) { song = 'Radio coupée'; artist = 'Glisse le doigt sur la roue pour choisir'; $('now').textContent = 'Radio coupée'; }
+  else {
+    $('now').textContent = 'En ce moment sur ' + p.n;
+    if (state === 'nourl') { song = 'Flux à renseigner'; artist = 'Ajoute son adresse dans Mes stations'; }
+    else if (state === 'error') { song = 'Flux indisponible'; artist = "Vérifie l'adresse dans Mes stations"; }
+    else if (title) {
+      const k = title.indexOf(' - ');
+      if (k > 0) { artist = title.slice(0, k); song = title.slice(k + 3); } else { song = title; artist = p.n; }
+    } else { song = state === 'playing' ? 'Titre non communiqué' : STATUS[state] || ''; artist = p.n; }
+  }
+  $('song').textContent = song; $('artist').textContent = artist;
+  const playing = cur && (state === 'playing' || state === 'buffering');
+  $('play').innerHTML = playing
+    ? '<svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor"><rect x="6" y="5" width="4" height="14"/><rect x="14" y="5" width="4" height="14"/></svg>'
+    : '<svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor"><path d="M7 4l13 8-13 8z"/></svg>';
+}
+/* Passe sur la station d'index global i (0 = couper).
+   auto = vrai pour les changements qui ne viennent pas d'un choix de l'utilisateur
+   (mode aléatoire, bouton lecture) : seuls les choix manuels arrêtent le mode aléatoire. */
+function tune(i, auto) {
+  const L = list();
+  /* Choisir une station à la main arrête le mode aléatoire */
+  if (!auto && i > 0 && i !== cur && typeof shufLeft === 'function' && shufLeft() > 0) setShuffle(0);
+  hi = i;
+  if (i === cur && (state === 'playing' || state === 'buffering')) { draw(); return; }
+  if (i !== cur) noise();
+  if (cur > 0 && i !== cur) { prevOn = cur; put('rw-prev', prevOn); }
+  cur = i; title = ''; icyTitle = '';
+  if (i === 0) stopP();
+  else {
+    lastOn = i; put('rw-last', i);
+    const s = L[i];
+    if (!s.u) { if (state !== 'idle') stopP(); state = 'nourl'; }
+    else { playP(s); setTimeout(npPoll, 1500); }
+  }
+  draw();
+}
+/* Bouton lecture/pause : coupe, ou reprend la dernière station écoutée. */
+function toggle() {
+  ensureAudio();
+  if (cur && (state === 'playing' || state === 'buffering')) { stopP(); title = ''; draw(); return; }
+  const n = list().length, g = cur || (lastOn > 0 && lastOn < n ? lastOn : (n > 1 ? 1 : 0));
+  if (!g) return;
+  page = pageOf(g);
+  tune(g, true);
+}
+const wheel = $('wheel');
+let drag = false, centerTap = false, sx = 0;
+/* Station sous le doigt : -1 au centre (zone du bouton), sinon la station dont
+   l'angle est le plus proche (la première est en haut, puis sens des aiguilles). */
+function idxAt(e) {
+  const b = wheel.getBoundingClientRect(), x = e.clientX - b.left - b.width / 2, y = e.clientY - b.top - b.height / 2;
+  if (Math.hypot(x, y) < b.width * .2) return -1;
+  let a = Math.atan2(y, x) + Math.PI / 2; if (a < 0) a += 2 * Math.PI;
+  const S = slots(), N = S.length; return S[Math.round(a / (2 * Math.PI / N)) % N];
+}
+function setHi(i) { if (i === hi) return; hi = i; tick(); draw(); }
+wheel.addEventListener('pointerdown', e => {
+  ensureAudio();
+  const i = idxAt(e);
+  if (i < 0) { centerTap = true; sx = e.clientX; return; }
+  if (i === undefined) return;
+  drag = true; try { wheel.setPointerCapture(e.pointerId); } catch (er) {}
+  document.body.classList.add('tuning'); setHi(i);
+});
+wheel.addEventListener('pointermove', e => { if (!drag) return; const i = idxAt(e); if (i > 0) setHi(i); });
+/* Fin du geste : on lance la station surlignée. Au centre : un glissé change de roue, un appui lance ou coupe. */
+const end = e => {
+  if (drag) { drag = false; document.body.classList.remove('tuning'); if (hi) tune(hi); }
+  else if (centerTap) {
+    const dx = e && e.clientX !== undefined ? e.clientX - sx : 0;
+    if (Math.abs(dx) > 40 && pages() > 1) setPage(page + (dx < 0 ? 1 : -1)); else toggle();
+  }
+  centerTap = false;
+};
+wheel.addEventListener('pointerup', end);
+wheel.addEventListener('pointercancel', () => { centerTap = false; if (drag) end(); });
+wheel.addEventListener('keydown', e => {
+  const S = slots(), N = S.length, k = S.indexOf(hi);
+  if (!N) return;
+  if (e.key === 'ArrowRight' || e.key === 'ArrowDown') { setHi(S[(k + 1) % N]); e.preventDefault(); }
+  else if (e.key === 'ArrowLeft' || e.key === 'ArrowUp') { setHi(S[(k < 0 ? 0 : k - 1 + N) % N]); e.preventDefault(); }
+  else if (e.key === 'PageDown') { setPage(page + 1); e.preventDefault(); }
+  else if (e.key === 'PageUp') { setPage(page - 1); e.preventDefault(); }
+  else if (e.key === 'Enter' || e.key === ' ') { ensureAudio(); tune(hi); e.preventDefault(); }
+});
+$('play').addEventListener('click', toggle);
+$('pgPrev').addEventListener('click', () => { ensureAudio(); setPage(page - 1); });
+$('pgNext').addEventListener('click', () => { ensureAudio(); setPage(page + 1); });
+$('vol').value = Math.round(vol * 100);
+$('vol').addEventListener('input', e => setVol(e.target.value / 100));
+$('mute').addEventListener('click', () => setMute(!muted));
+setMute(false);
+
+/* ---------- Mes stations ----------
+   Liste par roue, formulaire d'ajout/modification, renommage et suppression des roues. */
+let editing = -1, color = COLORS[0];
+const panel = $('panel');
+const sigle = n => (n.replace(/^radio\s+/i, '').replace(/[^0-9a-z]/gi, '').slice(0, 4) || 'FM').toUpperCase();
+function renderList() {
+  const up = '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M6 15l6-6 6 6"/></svg>';
+  const dn = '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M6 9l6 6 6-6"/></svg>';
+  const edit = '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 20h4L19 9l-4-4L4 16z"/></svg>';
+  const del = '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M5 7h14M10 11v6M14 11v6M7 7l1 12h8l1-12M9 7V4h6v3"/></svg>';
+  let out = '';
+  for (let p = 0; p < pages(); p++) {
+    const idx = st.map((s, i) => i).filter(i => st[i].w === p);
+    out += `<div class="grp">${esc(wname(p))} · ${idx.length}/${PER}</div>`;
+    if (!idx.length) out += `<div class="it"><div class="g">Roue vide</div></div>`;
+    idx.forEach((i, k) => {
+      const s = st[i];
+      out += `<div class="it">
+<div class="badge" style="background:${esc(s.c)}">${badgeHtml(s)}</div>
+<div class="grow"><div class="n">${esc(s.n)}</div><div class="g${s.u ? '' : ' warn'}">${s.u ? esc(s.g || s.u) : 'Flux à renseigner'}</div></div>
+<button class="ib" data-act="up" data-i="${i}" aria-label="Monter ${esc(s.n)}"${k ? '' : ' disabled style="opacity:.25"'}>${up}</button>
+<button class="ib" data-act="down" data-i="${i}" aria-label="Descendre ${esc(s.n)}"${k < idx.length - 1 ? '' : ' disabled style="opacity:.25"'}>${dn}</button>
+<button class="ib" data-act="edit" data-i="${i}" aria-label="Modifier ${esc(s.n)}">${edit}</button>
+<button class="ib del" data-act="del" data-i="${i}" aria-label="Supprimer ${esc(s.n)}">${del}</button>
+</div>`;
+    });
+  }
+  $('list').innerHTML = out;
+  renderWheels();
+}
+function renderSw() {
+  $('sw').innerHTML = COLORS.map(c => `<button type="button" data-c="${c}" aria-label="Couleur ${c}" aria-pressed="${c === color}" style="background:${c}"></button>`).join('');
+}
+function fillForm(i) {
+  editing = i;
+  const s = i >= 0 ? st[i] : {n:'', g:'', t:'', u:'', c:COLORS[st.length % COLORS.length]};
+  $('ftitle').textContent = i >= 0 ? 'Modifier ' + s.n : 'Nouvelle station';
+  $('fn').value = s.n; $('fg').value = s.g || ''; $('ft').value = s.t; $('fu').value = s.u; $('fnp').value = s.np || ''; $('flogo').value = s.logo || '';
+  let w = i >= 0 ? s.w : page;
+  if (i < 0 && countIn(w) >= PER) { const f = labels.findIndex((l, p) => countIn(p) < PER); w = f >= 0 ? f : w; }
+  $('fw').innerHTML = labels.map((l, p) => { const n = countIn(p, i); return `<option value="${p}"${p === w ? ' selected' : ''}${n >= PER ? ' disabled' : ''}>${esc(l)} (${n}/${PER})</option>`; }).join('');
+  $('fmsg').textContent = '';
+  color = s.c; renderSw();
+}
+function openPanel() { renderList(); fillForm(-1); panel.classList.add('open'); }
+function closePanel() { panel.classList.remove('open'); }
+window.onBack = () => { if (sheet.classList.contains('open')) { closeSheet(); return true; } if ($('shufbg').classList.contains('open')) { $('shufbg').classList.remove('open'); return true; } if (panel.classList.contains('open')) { closePanel(); return true; } return false; };
+$('openSt').addEventListener('click', openPanel);
+function renderSeg() { document.querySelectorAll('#seg button').forEach(b => b.setAttribute('aria-pressed', b.dataset.m === badgeMode)); }
+$('seg').addEventListener('click', e => { const b = e.target.closest('button'); if (!b) return; badgeMode = b.dataset.m; put('rw-badge2', badgeMode); renderSeg(); draw(); renderList(); });
+$('relogo').addEventListener('click', () => { logoCache = {}; logoOk = {}; put('rw-logos2', logoCache); draw(); renderList(); });
+renderSeg();
+$('closeSt').addEventListener('click', closePanel);
+$('sw').addEventListener('click', e => { const b = e.target.closest('button'); if (!b) return; color = b.dataset.c; renderSw(); });
+$('fn').addEventListener('input', () => { if (editing < 0) $('ft').value = sigle($('fn').value); });
+$('fcancel').addEventListener('click', () => fillForm(-1));
+function renderWheels() {
+  const del = '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M5 7h14M10 11v6M14 11v6M7 7l1 12h8l1-12M9 7V4h6v3"/></svg>';
+  $('wheels').innerHTML = labels.map((l, p) => { const n = countIn(p), can = !n && labels.length > 1;
+    return `<div class="wrow"><span class="wnum">${p + 1}</span><input class="in" data-p="${p}" maxlength="30" value="${esc(l)}" aria-label="Nom de la roue ${p + 1}">`
+      + `<button class="ib del" data-delw="${p}" aria-label="Supprimer la roue ${p + 1}"${can ? '' : ' disabled style="opacity:.25"'}>${del}</button></div>`; }).join('');
+}
+$('wheels').addEventListener('input', e => { const p = e.target.dataset.p; if (p === undefined) return; labels[+p] = e.target.value; pager(); });
+$('wheels').addEventListener('change', e => { const p = e.target.dataset.p; if (p === undefined) return; labels[+p] = e.target.value.trim() || 'Roue ' + (+p + 1); saveSt(); renderList(); fillForm(editing); pager(); });
+$('wheels').addEventListener('click', e => {
+  const b = e.target.closest('button[data-delw]'); if (!b || b.disabled) return;
+  const p = +b.dataset.delw; if (countIn(p) || labels.length < 2) return;
+  labels.splice(p, 1); st.forEach(s => { if (s.w > p) s.w--; });
+  if (page >= labels.length) page = labels.length - 1;
+  hi = cur && pageOf(cur) === page ? cur : 0;
+  saveSt(); renderList(); fillForm(-1); draw();
+});
+$('addWheel').addEventListener('click', () => { labels.push('Roue ' + (labels.length + 1)); saveSt(); renderList(); fillForm(-1); draw(); });
+/* Monter/descendre/supprimer : les index globaux (cur, lastOn) sont recalés car st change d'ordre. */
+$('list').addEventListener('click', e => {
+  const b = e.target.closest('button'); if (!b) return;
+  const i = +b.dataset.i;
+  const act = b.dataset.act;
+  if (act === 'edit') { fillForm(i); $('fn').focus(); return; }
+  if (act === 'up' || act === 'down') {
+    const idx = st.map((s, q) => q).filter(q => st[q].w === st[i].w), k = idx.indexOf(i);
+    const j = idx[act === 'up' ? k - 1 : k + 1]; if (j === undefined) return;
+    [st[i], st[j]] = [st[j], st[i]];
+    const sw = g => g === i + 1 ? j + 1 : g === j + 1 ? i + 1 : g;
+    cur = sw(cur); lastOn = sw(lastOn); put('rw-last', lastOn);
+  } else {
+    if (i + 1 === cur) { stopP(); cur = 0; }
+    else if (i + 1 < cur) cur--;
+    if (i + 1 < lastOn) lastOn--;
+    st.splice(i, 1);
+  }
+  if (page > pages() - 1) page = pages() - 1;
+  hi = cur && pageOf(cur) === page ? cur : 0;
+  saveSt(); renderList(); draw();
+});
+$('form').addEventListener('submit', e => {
+  e.preventDefault();
+  const n = $('fn').value.trim(); if (!n) { $('fn').focus(); return; }
+  const w = +$('fw').value;
+  if (countIn(w, editing) >= PER) { $('fmsg').textContent = 'Cette roue est pleine (8 stations). Choisis-en une autre ou ajoute une roue.'; return; }
+  const s = {w, n, g:$('fg').value.trim(), t:($('ft').value.trim() || sigle(n)).toUpperCase().slice(0, 4), u:$('fu').value.trim(), c:color};
+  const np = $('fnp').value.trim(); if (np) s.np = np;
+  const lg = $('flogo').value.trim(); if (lg) s.logo = lg;
+  if (editing >= 0) {
+    const was = st[editing]; if (was.u === s.u && was.alt) s.alt = was.alt; if (was.d) s.d = was.d; st[editing] = s;
+    if (editing + 1 === cur && was.u !== s.u) { state = 'idle'; cur = 0; page = pageOf(editing + 1); tune(editing + 1); }
+  } else st.push(s);
+  hi = cur && pageOf(cur) === page ? cur : 0;
+  saveSt(); renderList(); fillForm(-1); draw();
+});
+$('reset').addEventListener('click', () => {
+  stopP(); cur = 0; hi = 0; page = 0; st = DEF.map(x => ({...x})); labels = DEF_LABELS.slice(); saveSt(); renderList(); fillForm(-1); draw();
+});
+
+/* ---------- arrêt automatique ----------
+   Dans l'appli, c'est le service qui compte (fonctionne écran éteint) ; la page ne fait qu'afficher. */
+let sleepMin = get('rw-sleep', 60), localEnd = 0, localT = null;
+const PRESETS = [15, 30, 45, 60, 90, 120];
+const sheet = $('sheetbg');
+function sleepLeft() {
+  if (NATIVE && NATIVE.sleepLeft) return NATIVE.sleepLeft();
+  return localEnd ? Math.max(0, localEnd - Date.now()) : 0;
+}
+function setSleep(m) {
+  if (NATIVE && NATIVE.setSleep) NATIVE.setSleep(m);
+  else {
+    clearTimeout(localT); localEnd = 0;
+    if (m > 0) { localEnd = Date.now() + m * 60000; localT = setTimeout(() => { localEnd = 0; stopP(); title = ''; draw(); showSleep(); }, m * 60000); }
+  }
+  showSleep();
+  setTimeout(showSleep, 400); setTimeout(showSleep, 1500);
+}
+function showSleep() {
+  const left = sleepLeft(), on = left > 0;
+  $('sleepBtn').classList.toggle('on', on);
+  $('sleepTxt').textContent = on ? Math.ceil(left / 60000) + '′' : 'Off';
+  $('sleepSub').textContent = on ? 'Arrêt dans ' + Math.ceil(left / 60000) + ' min. Relance pour changer la durée.' : 'La radio se coupera toute seule.';
+}
+function renderSleep() {
+  $('sMin').textContent = sleepMin;
+  $('chips').innerHTML = PRESETS.map(m => `<button class="chip" data-m="${m}" aria-pressed="${m === sleepMin}">${m}</button>`).join('');
+}
+function openSheet() { renderSleep(); showSleep(); sheet.classList.add('open'); }
+function closeSheet() { sheet.classList.remove('open'); }
+const stepMin = d => { sleepMin = Math.min(240, Math.max(5, sleepMin + d)); put('rw-sleep', sleepMin); renderSleep(); };
+$('sleepBtn').addEventListener('click', openSheet);
+sheet.addEventListener('click', e => { if (e.target === sheet) closeSheet(); });
+$('sMinus').addEventListener('click', () => stepMin(-5));
+$('sPlus').addEventListener('click', () => stepMin(5));
+$('chips').addEventListener('click', e => { const b = e.target.closest('button'); if (!b) return; sleepMin = +b.dataset.m; put('rw-sleep', sleepMin); renderSleep(); });
+$('sGo').addEventListener('click', () => { setSleep(sleepMin); closeSheet(); });
+$('sOff').addEventListener('click', () => { setSleep(0); closeSheet(); });
+setInterval(showSleep, 15000);
+document.addEventListener('visibilitychange', () => { if (!document.hidden) showSleep(); });
+
+/* ---------- arrière-plans ----------
+   Décors dessinés en SVG, ou photo de l'utilisateur réduite à 1400 px et gardée en JPEG dans localStorage. */
+const SCENES = {
+  sunset: {n: 'Coucher de soleil', svg: u => `<defs><linearGradient id="g${u}" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#0d1b2a"/><stop offset=".38" stop-color="#1f3a52"/><stop offset=".72" stop-color="#c4573a"/><stop offset=".86" stop-color="#f29a4a"/><stop offset="1" stop-color="#2a1a24"/></linearGradient></defs>
+<rect width="390" height="844" fill="url(#g${u})"/><circle cx="280" cy="640" r="70" fill="#ffc36b" opacity=".85"/>
+<g fill="#160f18"><rect x="0" y="650" width="34" height="194"/><rect x="30" y="600" width="26" height="244"/><rect x="52" y="668" width="40" height="176"/><rect x="90" y="560" width="22" height="284"/><rect x="108" y="620" width="36" height="224"/><rect x="140" y="680" width="44" height="164"/><rect x="182" y="590" width="18" height="254"/><rect x="198" y="640" width="30" height="204"/><rect x="226" y="700" width="50" height="144"/><rect x="300" y="672" width="28" height="172"/><rect x="326" y="610" width="20" height="234"/><rect x="344" y="690" width="46" height="154"/><path d="M258 844 L262 690 L266 844 Z"/><path d="M262 692 q-30 -6 -44 14 q22 -18 44 -10 q-22 2 -36 26 q20 -22 36 -14 q4 -12 26 -16 q-16 -4 -26 0 q16 -14 40 -6 q-20 -12 -40 6"/></g>`},
+  night: {n: 'Nuit en ville', svg: u => {
+    const B = [[0,560,46],[44,500,38],[80,590,50],[128,470,34],[160,540,48],[206,600,40],[244,450,44],[286,560,36],[320,510,40],[358,580,32]];
+    let w = '';
+    B.forEach(([x, y, bw], i) => { for (let yy = y + 16; yy < 830; yy += 22) for (let xx = x + 6; xx < x + bw - 6; xx += 10) if ((xx * 7 + yy * 3 + i * 11) % 5 < 2) w += `<rect x="${xx}" y="${yy}" width="5" height="8"/>`; });
+    return `<defs><linearGradient id="g${u}" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#03050c"/><stop offset=".6" stop-color="#0e1a36"/><stop offset="1" stop-color="#22315c"/></linearGradient></defs>
+<rect width="390" height="844" fill="url(#g${u})"/><circle cx="300" cy="150" r="34" fill="#e9eef7"/><circle cx="312" cy="142" r="30" fill="#0a1124"/>
+<g fill="#fff" opacity=".7"><circle cx="40" cy="80" r="1.4"/><circle cx="120" cy="140" r="1"/><circle cx="210" cy="60" r="1.2"/><circle cx="90" cy="260" r="1"/><circle cx="250" cy="230" r="1.4"/><circle cx="360" cy="300" r="1"/><circle cx="170" cy="330" r="1.2"/></g>
+<g fill="#070b16">${B.map(([x, y, bw]) => `<rect x="${x}" y="${y}" width="${bw}" height="${844 - y}"/>`).join('')}</g><g fill="#ffd27a" opacity=".85">${w}</g>`; }},
+  vice: {n: 'Vice Beach', svg: u => `<defs><linearGradient id="g${u}" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#1b0a3a"/><stop offset=".45" stop-color="#7b1f6e"/><stop offset=".68" stop-color="#e2466b"/><stop offset=".74" stop-color="#ff9a5a"/><stop offset=".74" stop-color="#1d2a6b"/><stop offset="1" stop-color="#0b1236"/></linearGradient>
+<linearGradient id="s${u}" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ffe27a"/><stop offset="1" stop-color="#ff5e7e"/></linearGradient></defs>
+<rect width="390" height="844" fill="url(#g${u})"/><circle cx="195" cy="560" r="96" fill="url(#s${u})"/>
+<g fill="#7b1f6e"><rect x="90" y="560" width="210" height="6"/><rect x="90" y="580" width="210" height="8"/><rect x="90" y="602" width="210" height="10"/></g>
+<g stroke="#ff9a5a" stroke-opacity=".35" stroke-width="2"><line x1="0" y1="660" x2="390" y2="660"/><line x1="0" y1="700" x2="390" y2="700"/><line x1="0" y1="760" x2="390" y2="760"/></g>
+<g fill="#12051f"><path d="M40 844 L46 600 L52 844 Z"/><path d="M46 602 q-34 -8 -54 14 q26 -20 54 -12 q-26 4 -44 30 q24 -26 44 -16 q6 -14 34 -18 q-20 -6 -34 0 q20 -16 50 -6 q-24 -14 -50 8"/><path d="M336 844 L341 650 L346 844 Z"/><path d="M341 652 q-28 -6 -46 12 q22 -16 46 -10 q-22 4 -38 26 q20 -22 38 -14 q6 -12 30 -16 q-18 -4 -30 0 q18 -14 44 -6 q-22 -12 -44 8"/></g>`},
+  desert: {n: 'Désert', svg: u => `<defs><linearGradient id="g${u}" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#2d3e6b"/><stop offset=".45" stop-color="#e98a5d"/><stop offset=".7" stop-color="#f6c177"/><stop offset="1" stop-color="#c9774a"/></linearGradient></defs>
+<rect width="390" height="844" fill="url(#g${u})"/><circle cx="110" cy="520" r="54" fill="#fff1c9" opacity=".9"/>
+<path d="M0 620 L60 620 L70 560 L150 560 L160 620 L390 620 L390 844 L0 844 Z" fill="#9b4a3a"/><path d="M220 640 L250 640 L258 590 L330 590 L338 640 L390 640 L390 844 L220 844 Z" fill="#7d3a30"/>
+<path d="M0 720 Q120 690 220 720 T390 710 L390 844 L0 844 Z" fill="#5c2a2a"/>
+<g fill="#2b1a1a"><rect x="296" y="660" width="12" height="90" rx="6"/><rect x="280" y="680" width="10" height="34" rx="5"/><rect x="280" y="706" width="20" height="9" rx="4"/><rect x="314" y="672" width="10" height="30" rx="5"/><rect x="304" y="694" width="20" height="9" rx="4"/></g>`},
+  dark: {n: 'Sobre', svg: u => `<defs><radialGradient id="g${u}" cx=".5" cy=".35" r=".9"><stop offset="0" stop-color="#24344a"/><stop offset="1" stop-color="#070a10"/></radialGradient></defs><rect width="390" height="844" fill="url(#g${u})"/>`}
+};
+let bgKey = get('rw-bg', 'sunset'), dim = get('rw-dim', 35), photo = null;
+try { photo = localStorage.getItem('rw-photo'); } catch (e) {}
+if (bgKey === 'photo' && !photo) bgKey = 'sunset';
+const sceneEl = $('scene');
+function applyBg() {
+  if (bgKey === 'photo' && photo) {
+    sceneEl.className = 'scene photo';
+    sceneEl.style.backgroundImage = `url("${photo}")`;
+    sceneEl.innerHTML = `<div class="dim" style="opacity:${dim / 100}"></div>`;
+  } else {
+    sceneEl.className = 'scene';
+    sceneEl.style.backgroundImage = '';
+    sceneEl.innerHTML = `<svg viewBox="0 0 390 844" preserveAspectRatio="xMidYMax slice">${(SCENES[bgKey] || SCENES.sunset).svg('m')}</svg>`;
+  }
+}
+function renderBgs() {
+  $('bgs').innerHTML = Object.keys(SCENES).map(k => `<button class="bgt" data-bg="${k}" aria-pressed="${k === bgKey}"><svg viewBox="0 0 390 844" preserveAspectRatio="xMidYMax slice" aria-hidden="true">${SCENES[k].svg('t' + k)}</svg><span>${SCENES[k].n}</span></button>`).join('')
+    + `<button class="bgt" data-bg="photo" aria-pressed="${bgKey === 'photo'}">` + (photo ? `<div class="ph" id="phThumb"></div>` : `<div class="plus"><svg width="30" height="30" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg></div>`) + `<span>${photo ? 'Ma photo' : 'Ajouter une photo'}</span></button>`;
+  if (photo) $('phThumb').style.backgroundImage = `url("${photo}")`;
+  $('photoOpts').hidden = !photo;
+  $('dimIn').value = dim;
+}
+function setBg(k) { bgKey = k; put('rw-bg', k); applyBg(); renderBgs(); }
+$('bgs').addEventListener('click', e => {
+  const b = e.target.closest('button'); if (!b) return;
+  $('bgMsg').textContent = '';
+  if (b.dataset.bg === 'photo') { if (photo && bgKey !== 'photo') setBg('photo'); else $('photoIn').click(); }
+  else setBg(b.dataset.bg);
+});
+$('photoIn').addEventListener('change', e => {
+  const f = e.target.files && e.target.files[0]; e.target.value = '';
+  if (!f) return;
+  $('bgMsg').textContent = 'Chargement de la photo…';
+  const rd = new FileReader();
+  rd.onerror = () => { $('bgMsg').textContent = "Impossible de lire cette image."; };
+  rd.onload = () => {
+    const img = new Image();
+    img.onerror = () => { $('bgMsg').textContent = "Format d'image non pris en charge."; };
+    img.onload = () => {
+      const max = 1400, k = Math.min(1, max / Math.max(img.width, img.height));
+      const c = document.createElement('canvas'); c.width = Math.round(img.width * k); c.height = Math.round(img.height * k);
+      c.getContext('2d').drawImage(img, 0, 0, c.width, c.height);
+      const data = c.toDataURL('image/jpeg', .82);
+      try { localStorage.setItem('rw-photo', data); }
+      catch (er) { $('bgMsg').textContent = 'Photo trop lourde, essaie une autre image.'; return; }
+      photo = data; $('bgMsg').textContent = ''; setBg('photo');
+    };
+    img.src = rd.result;
+  };
+  rd.readAsDataURL(f);
+});
+$('dimIn').addEventListener('input', e => { dim = +e.target.value; put('rw-dim', dim); if (bgKey === 'photo') applyBg(); });
+$('photoDel').addEventListener('click', () => { try { localStorage.removeItem('rw-photo'); } catch (e) {} photo = null; setBg(bgKey === 'photo' ? 'sunset' : bgKey); });
+$('openSt').addEventListener('click', renderBgs);
+applyBg();
+
+/* ---------- mode aléatoire ----------
+   Dans l'appli, RadioService change de station toutes les N minutes (jingle puis nouvelle radio)
+   et la page suit via onNativeStation. Hors appli, shufLocal() fait la même chose en JavaScript.
+   prevOn retient la station d'avant, pour le bouton « Revenir à ». */
+const SHUF = [15, 30, 60];
+let shufMin = get('rw-shuf', 30), shufLocalEnd = 0, shufLocalT = null;
+const jingle = new Audio('jingle.wav');
+const shufPool = () => list().map((s, i) => i).filter(i => i > 0 && list()[i].u);
+function shufLeft() {
+  if (NATIVE && NATIVE.shuffleLeft) return NATIVE.shuffleLeft();
+  return shufLocalEnd ? Math.max(0, shufLocalEnd - Date.now()) : 0;
+}
+function shufPick() {
+  const all = shufPool(), a = all.filter(i => i !== cur && i !== prevOn), p = a.length ? a : all.filter(i => i !== cur);
+  return p.length ? p[Math.floor(Math.random() * p.length)] : 0;
+}
+function shufGoTo(i, manual) { if (!i) return; page = pageOf(i); tune(i, !manual); tick(); }
+function shufLocal(ms) {
+  clearTimeout(shufLocalT); shufLocalEnd = 0;
+  if (ms > 0) {
+    shufLocalEnd = Date.now() + ms;
+    shufLocalT = setTimeout(() => {
+      if (cur && (state === 'playing' || state === 'buffering')) {
+        const i = shufPick();
+        try { jingle.currentTime = 0; jingle.play(); } catch (e) {}
+        setTimeout(() => shufGoTo(i), 1300);
+      }
+      shufLocal(ms);
+    }, ms);
+  }
+}
+function setShuffle(m) {
+  if (NATIVE && NATIVE.setShuffle) NATIVE.setShuffle(m, JSON.stringify(shufPool().map(i => { const s = list()[i]; return {u: s.u, n: s.n, g: s.g || ''}; })));
+  else shufLocal(m * 60000);
+  showShuf();
+  /* Filet de sécurité : relit le chrono un peu après, le temps que le service l'ait programmé. */
+  setTimeout(showShuf, 400); setTimeout(showShuf, 1500);
+}
+function showShuf() {
+  const left = shufLeft(), on = left > 0;
+  $('shufBtn').classList.toggle('on', on);
+  $('shufTxt').textContent = on ? Math.ceil(left / 60000) + '′' : '';
+  $('shufSub').textContent = on ? 'Prochaine radio dans ' + Math.ceil(left / 60000) + ' min.' : 'Change de radio tout seul, avec un jingle de réglage. Choisir une station à la main l\'arrête.';
+  const p = prevOn > 0 && list()[prevOn];
+  $('prevBtn').hidden = !p || prevOn === cur;
+  if (p) $('prevBtn').textContent = '↩ Revenir à ' + p.n;
+}
+function renderShuf() { $('shufChips').innerHTML = SHUF.map(m => `<button class="chip" data-m="${m}" aria-pressed="${m === shufMin}">${m} min</button>`).join(''); }
+$('shufBtn').addEventListener('click', () => { renderShuf(); showShuf(); $('shufbg').classList.add('open'); });
+$('shufbg').addEventListener('click', e => { if (e.target.id === 'shufbg') $('shufbg').classList.remove('open'); });
+$('shufChips').addEventListener('click', e => { const b = e.target.closest('button'); if (!b) return; shufMin = +b.dataset.m; put('rw-shuf', shufMin); renderShuf(); });
+$('shufGo').addEventListener('click', () => {
+  ensureAudio();
+  if (!(cur && (state === 'playing' || state === 'buffering'))) shufGoTo(shufPick());
+  setShuffle(shufMin); $('shufbg').classList.remove('open');
+});
+$('shufOff').addEventListener('click', () => { setShuffle(0); $('shufbg').classList.remove('open'); });
+$('prevBtn').addEventListener('click', () => { ensureAudio(); const i = prevOn; if (i > 0 && list()[i]) shufGoTo(i, true); showShuf(); });
+/* Station changée par le lecteur (mode aléatoire en arrière-plan, ou radio déjà en cours à l'ouverture) */
+window.onNativeStation = url => {
+  if (!url || url === 'jingle') return;
+  const L = list(), i = L.findIndex((s, k) => k > 0 && (s.u === url || s.alt === url));
+  if (i <= 0 || i === cur) return;
+  if (cur > 0) { prevOn = cur; put('rw-prev', prevOn); }
+  cur = i; hi = i; lastOn = i; put('rw-last', i); page = pageOf(i);
+  title = ''; icyTitle = ''; state = 'buffering'; tryingAlt = url === L[i].alt;
+  draw(); showShuf(); setTimeout(npPoll, 1500);
+};
+setInterval(showShuf, 15000);
+document.addEventListener('visibilitychange', () => { if (!document.hidden) showShuf(); });
+
+/* ---------- citations ----------
+   Une citation sous le nom de la roue, changée toutes les 3 minutes (ordre mélangé, sans répétition
+   avant d'avoir tout vu). Touche la citation pour passer à la suivante. Liste fixe, ci-dessous. */
+const DEF_QUOTES = [
+  /* South Park */
+  "Oh mon Dieu, ils ont tué Kenny ! — Stan, South Park",
+  "Espèces d'enfoirés ! — Kyle, South Park",
+  "Respecte mon autoritééé ! — Cartman, South Park",
+  "Je vous emmerde, et je rentre à ma maison ! — Cartman, South Park",
+  "Je suis pas gros, je suis jovial et épanoui ! — Cartman, South Park",
+  "La drogue, c'est mal, m'voyez. — M. Mackey, South Park",
+  "M'voyez ? — M. Mackey, South Park",
+  "Vous savez, j'ai appris quelque chose aujourd'hui… — Kyle, South Park",
+  "Salut les enfants ! — Chef, South Park",
+  "Timmy ! — Timmy, South Park",
+  "Mmmh mmh mmmh ! — Kenny, South Park",
+  "Circulez, y a rien à voir ! — L'officier Barbrady, South Park",
+  "Oh mon Dieu ! Il fonce droit sur nous ! — Jimbo, South Park",
+  "Oh, hamburgers ! — Butters, South Park",
+  /* Films français */
+  "Les cons, ça ose tout. C'est même à ça qu'on les reconnaît. — Les Tontons flingueurs",
+  "Je dis pas que c'est pas injuste, je dis que ça soulage. — Les Tontons flingueurs",
+  "Moi, quand on m'en fait trop, je correctionne plus : je dynamite, je disperse, je ventile ! — Raoul Volfoni, Les Tontons flingueurs",
+  "Okayyy ! — Jacquouille, Les Visiteurs",
+  "C'est dingue ! — Jacquouille, Les Visiteurs",
+  "Jour, nuit ! Jour, nuit ! — Jacquouille, Les Visiteurs",
+  "Montjoie ! Saint-Denis ! — Godefroy, Les Visiteurs",
+  "Mais qu'est-ce que c'est que ce binz ? — Les Visiteurs",
+  "J'aime me beurrer la biscotte. — OSS 117",
+  "Comment est votre blanquette ? — OSS 117",
+  "Habile. — OSS 117",
+  "Barrez-vous, cons de mimes ! — La Cité de la peur",
+  "Pas de bras, pas de chocolat ! — La Cité de la peur",
+  "Vous savez, moi je ne crois pas qu'il y ait de bonne ou de mauvaise situation. — Otis, Astérix : Mission Cléopâtre",
+  "Il s'appelle Juste Leblanc. — Ah bon, il a pas de prénom ? — Le Dîner de cons",
+  "Quand un étranger vient vivre dans le Nord, il braille deux fois : quand il arrive et quand il repart. — Bienvenue chez les Ch'tis",
+  "Biloute ! — Bienvenue chez les Ch'tis",
+  "C'est cela, oui ! — Le Père Noël est une ordure",
+  "Je ne vous jette pas la pierre, Pierre. — Le Père Noël est une ordure",
+  "C'est fin, c'est très fin, ça se mange sans faim. — Le Père Noël est une ordure",
+  "Oublie que t'as aucune chance, vas-y, fonce ! On sait jamais ! — Jean-Claude Dusse, Les Bronzés font du ski",
+  "Sur un malentendu, ça peut marcher. — Jean-Claude Dusse, Les Bronzés font du ski",
+  "Jusqu'ici tout va bien. — La Haine",
+  "Cassé ! — Brice de Nice",
+  "Il n'y a pas d'hélice, hélas. — C'est là qu'est l'os. — La Grande Vadrouille",
+  "Ben maintenant, elle va marcher beaucoup moins bien, forcément ! — Le Corniaud",
+  "Monde de merde ! — La Classe américaine",
+  "Le train de tes injures roule sur le rail de mon indifférence. — La Classe américaine",
+  "Multipass ! — Leeloo, Le Cinquième Élément",
+  "Ils sont fous, ces Romains ! — Obélix, Astérix",
+  /* Kaamelott */
+  "C'est pas faux. — Perceval, Kaamelott",
+  "Le gras, c'est la vie ! — Karadoc, Kaamelott",
+  "Faut pas respirer la compote, ça fait tousser. — Kaamelott",
+  "On en a gros ! — Perceval, Kaamelott",
+  "Elle est où la poulette ? — Kaamelott",
+  /* Films étrangers (VF) */
+  "Je suis ton père. — Dark Vador, Star Wars",
+  "Que la Force soit avec toi. — Star Wars",
+  "Ce ne sont pas les droïdes que vous recherchez. — Obi-Wan Kenobi, Star Wars",
+  "Hasta la vista, baby. — Terminator 2",
+  "Je reviendrai. — Terminator",
+  "Je vais lui faire une offre qu'il ne pourra pas refuser. — Le Parrain",
+  "Je suis le roi du monde ! — Jack, Titanic",
+  "Maman disait toujours : la vie, c'est comme une boîte de chocolats, on ne sait jamais sur quoi on va tomber. — Forrest Gump",
+  "Nom de Zeus ! — Doc, Retour vers le futur",
+  "Là où on va, on n'a pas besoin de route. — Doc, Retour vers le futur",
+  "1,21 gigowatts ! — Doc, Retour vers le futur",
+  "Vous ne passerez pas ! — Gandalf, Le Seigneur des anneaux",
+  "Mon précieuuux… — Gollum, Le Seigneur des anneaux",
+  "Un anneau pour les gouverner tous. — Le Seigneur des anneaux",
+  "Il n'y a pas de cuillère. — Matrix",
+  "La première règle du Fight Club est : il est interdit de parler du Fight Club. — Fight Club",
+  "Houston, on a un problème. — Apollo 13",
+  "E.T. téléphone maison. — E.T.",
+  "Dis bonjour à mon petit ami ! — Tony Montana, Scarface",
+  "Une Royale avec fromage. — Pulp Fiction",
+  "Pourquoi tant de sérieux ? — Le Joker, The Dark Knight",
+  "Vers l'infini et au-delà ! — Buzz l'Éclair, Toy Story",
+  "Il va nous falloir un plus gros bateau. — Les Dents de la mer",
+  "La vie trouve toujours un chemin. — Jurassic Park",
+  "Adriaaane ! — Rocky",
+  "Yippee-ki-yay, pauvre con ! — John McClane, Piège de cristal",
+  "Tu es un sorcier, Harry. — Hagrid, Harry Potter",
+  "Ce que l'on fait dans la vie résonne dans l'éternité. — Maximus, Gladiator",
+  "Un grand pouvoir implique de grandes responsabilités. — Spider-Man",
+  "Des serpents… Pourquoi faut-il que ce soit des serpents ? — Indiana Jones",
+  "Le monde se divise en deux catégories : ceux qui ont un pistolet chargé et ceux qui creusent. Toi, tu creuses. — Le Bon, la Brute et le Truand",
+  "C'est à moi que tu parles ? — Travis Bickle, Taxi Driver",
+  "Tout le monde peut cuisiner ! — Ratatouille",
+  "Souviens-toi de qui tu es. — Le Roi lion",
+  /* Séries (VF) */
+  "D'oh ! — Homer, Les Simpson",
+  "Mmmh… des donuts. — Homer, Les Simpson",
+  "Mange mon short ! — Bart, Les Simpson",
+  "Ay caramba ! — Bart, Les Simpson",
+  "Excellent… — M. Burns, Les Simpson",
+  "Ha-ha ! — Nelson, Les Simpson",
+  "Comment tu vas, toi ? — Joey, Friends",
+  "On faisait une pause ! — Ross, Friends",
+  "Pivot ! — Ross, Friends",
+  "L'hiver vient. — Game of Thrones",
+  "Tu ne sais rien, Jon Snow. — Ygritte, Game of Thrones",
+  "Hodor ! — Hodor, Game of Thrones",
+  "Tout le monde ment. — Dr House",
+  "Ça va être lé… attends… gendaire ! — Barney, How I Met Your Mother",
+  "Bazinga ! — Sheldon, The Big Bang Theory",
+  "Dis mon nom. — Walter White, Breaking Bad",
+  "Kamé… Hamé… Ha ! — Dragon Ball",
+];
+const quotes = DEF_QUOTES;
+let qDeck = [], qTimer = null;
+const QUOTE_MS = 3 * 60000;
+function showQuote() {
+  const el = $('quote');
+  if (!quotes.length) { el.textContent = ''; return; }
+  if (!qDeck.length) { qDeck = quotes.map((q, i) => i); for (let i = qDeck.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [qDeck[i], qDeck[j]] = [qDeck[j], qDeck[i]]; } }
+  const q = quotes[qDeck.pop()] || '', k = q.lastIndexOf(' — ');
+  el.classList.add('fade');
+  setTimeout(() => {
+    el.innerHTML = k > 0 ? '« ' + esc(q.slice(0, k)) + ' » <b>— ' + esc(q.slice(k + 3)) + '</b>' : '« ' + esc(q) + ' »';
+    el.classList.remove('fade');
+  }, 600);
+  clearTimeout(qTimer); qTimer = setTimeout(showQuote, QUOTE_MS);
+}
+$('quote').addEventListener('click', showQuote);
+showQuote();
+
+/* ---------- version ---------- */
+{
+  let v = '';
+  try { v = NATIVE && NATIVE.appVersion ? NATIVE.appVersion() : ''; } catch (e) {}
+  const label = v ? 'v' + v : 'version web';
+  $('ver').textContent = label;
+  $('verfoot').textContent = 'Loulou6 Radio · ' + label;
+}
+
+setVol(vol);
+draw();
+showSleep();
+showShuf();
+
+/* ---------- ouverture : seulement au lancement de l'appli ----------
+   takeIntro() ne renvoie vrai qu'une fois par vrai lancement (pas au retour d'arrière-plan). */
+{
+  let go = false;
+  try { go = NATIVE && NATIVE.takeIntro ? NATIVE.takeIntro() : !sessionStorage.getItem('rw-intro'); sessionStorage.setItem('rw-intro', '1'); } catch (e) {}
+  if (go) {
+    const box = $('intro'), T = [];
+    const at = (ms, f) => T.push(setTimeout(f, ms));
+    const done = () => { T.forEach(clearTimeout); box.classList.add('out'); setTimeout(() => { box.hidden = true; }, 500); };
+    box.hidden = false;
+    box.addEventListener('click', done);
+    at(60, () => { $('ibar').style.transition = 'width 1.6s linear'; $('ibar').style.width = '100%'; $('bike').style.transition = 'left 1.6s linear'; $('bike').style.left = '180px'; });
+    at(1900, done);
+  }
+}
+}
+</script>
+</body>
+</html>
