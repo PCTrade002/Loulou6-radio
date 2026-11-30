@@ -44,6 +44,8 @@ class MainActivity : ComponentActivity() {
     private var pending: (() -> Unit)? = null
     private var stationName = ""
     private var lastError = false
+    /** Vrai seulement au vrai lancement de l'appli : l'intro ne se joue qu'une fois. */
+    @Volatile private var intro = false
 
     /** Sélecteur de photo pour l'arrière-plan (<input type="file"> de la page). */
     private var fileCallback: ValueCallback<Array<Uri>>? = null
@@ -74,6 +76,7 @@ class MainActivity : ComponentActivity() {
     @SuppressLint("SetJavaScriptEnabled")
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
+        intro = savedInstanceState == null
         val bg = Color.parseColor("#0d1b2a")
         val root = FrameLayout(this).apply { setBackgroundColor(bg) }
         web = WebView(this).apply {
@@ -168,6 +171,12 @@ class MainActivity : ComponentActivity() {
         fun play(url: String, name: String, genre: String) = runOnUiThread {
             val action: () -> Unit = {
                 controller?.let { c ->
+                    if (c.currentMediaItem?.mediaId == url && c.playWhenReady) {
+                        // Déjà en lecture (appli rouverte pendant que la radio tourne) : on ne relance pas.
+                        stationName = name
+                        pushState()
+                        return@let
+                    }
                     stationName = name
                     lastError = false
                     val meta = MediaMetadata.Builder()
@@ -210,6 +219,14 @@ class MainActivity : ComponentActivity() {
 
         @JavascriptInterface
         fun sleepLeft(): Double = (RadioService.instance?.sleepLeft() ?: 0L).toDouble()
+
+        /** Renvoie vrai une seule fois, au lancement de l'appli, pour jouer l'animation d'ouverture. */
+        @JavascriptInterface
+        fun takeIntro(): Boolean {
+            val v = intro
+            intro = false
+            return v
+        }
 
         /** Numéro de version de l'APK (versionName), ex. « 1.0.7 ». */
         @Suppress("DEPRECATION")

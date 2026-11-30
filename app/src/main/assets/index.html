@@ -119,11 +119,34 @@ label{display:flex;flex-direction:column;gap:6px;font-size:13px;color:#c5d2de}
 .b2{border:1px solid #2d4660;background:transparent;color:#fff}
 .hint{font-size:12px;color:#8d9fb1;margin:2px 0 0}
 .reset{display:block;margin:18px auto 0;border:0;background:transparent;color:#9fb1c2;font:inherit;font-size:14px;text-decoration:underline;min-height:44px;cursor:pointer}
+#intro{position:fixed;inset:0;z-index:50;background:#0d1b2a;display:flex;align-items:center;justify-content:center;transition:opacity .5s}
+#intro.out{opacity:0;pointer-events:none}
+.ilay{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:24px;text-align:center;transition:opacity .45s,transform .6s}
+.ico{position:relative;width:150px;height:150px;border-radius:50%;overflow:hidden;border:3px solid var(--o)}
+.ico img{position:absolute;left:50%;top:50%;width:216px;height:216px;transform:translate(-50%,-50%)}
+.itl{margin-top:22px;font-family:Anton,Impact,sans-serif;font-size:40px;line-height:1;letter-spacing:1px;color:#fff}
+.isub{margin-top:8px;font-size:13px;font-weight:600;letter-spacing:3px;color:var(--peach)}
+.ibar{margin-top:26px;width:180px;height:5px;border-radius:3px;background:rgba(255,255,255,.15);overflow:hidden}
+.ibar i{display:block;height:100%;width:0;background:var(--o)}
+.ikick{font-size:13px;font-weight:700;letter-spacing:4px;color:var(--o)}
+.iname{margin-top:6px;font-family:Anton,Impact,sans-serif;font-size:52px;line-height:1.05;color:#fff;transform:scale(1.35);transition:transform .6s}
+#intro.ann .iload{opacity:0}
+#intro:not(.ann) .iann{opacity:0}
+#intro.ann .iname{transform:scale(1)}
 @media (prefers-reduced-motion:reduce){.scene{transition:none}}
 </style>
 </head>
 <body>
 <div class="scene" id="scene" aria-hidden="true"></div>
+<div id="intro" hidden>
+<div class="ilay iload">
+<div class="ico"><img src="icon.png" alt=""></div>
+<div class="itl">WEST COAST GANG</div>
+<div class="isub">LOULOU6 RADIO</div>
+<div class="ibar"><i id="ibar"></i></div>
+</div>
+<div class="ilay iann"><div class="ikick" id="ikick">REPRISE</div><div class="iname" id="iname"></div></div>
+</div>
 
 <main class="app">
 <header>
@@ -801,6 +824,25 @@ applyBg();
 setVol(vol);
 draw();
 showSleep();
+
+/* ---------- ouverture : seulement au lancement de l'appli ---------- */
+{
+  let go = false;
+  try { go = NATIVE && NATIVE.takeIntro ? NATIVE.takeIntro() : !sessionStorage.getItem('rw-intro'); sessionStorage.setItem('rw-intro', '1'); } catch (e) {}
+  if (go) {
+    const box = $('intro'), L = list(), s = lastOn > 0 && lastOn < L.length ? L[lastOn] : null, T = [];
+    const at = (ms, f) => T.push(setTimeout(f, ms));
+    const done = () => { T.forEach(clearTimeout); box.classList.add('out'); setTimeout(() => { box.hidden = true; }, 500); };
+    box.hidden = false;
+    box.addEventListener('click', done);
+    at(60, () => { $('ibar').style.transition = 'width 1.6s linear'; $('ibar').style.width = '100%'; });
+    if (s && s.u) {
+      $('iname').textContent = s.n;
+      at(1800, () => { box.classList.add('ann'); page = pageOf(lastOn); tune(lastOn); });
+      at(3400, done);
+    } else at(1900, done);
+  }
+}
 }
 </script>
 </body>
