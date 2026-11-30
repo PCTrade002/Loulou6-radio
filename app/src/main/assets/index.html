@@ -30,7 +30,7 @@ header{display:flex;align-items:center;justify-content:space-between;padding:12p
 .dots{display:flex;align-items:center;gap:8px;padding:0 6px}
 .dot{width:8px;height:8px;border-radius:4px;background:rgba(255,255,255,.35);transition:width .2s}
 .dot.on{width:22px;background:var(--o)}
-.plabel{font-size:12px;font-weight:600;color:var(--peach);min-width:56px;text-align:center}
+.plabel{font-size:12px;font-weight:600;color:var(--peach);min-width:56px;max-width:44vw;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;text-align:center}
 .hbtns{display:flex;gap:8px;align-items:center}
 .sleepb{height:44px;border-radius:22px;border:0;background:rgba(0,0,0,.38);color:#fff;display:flex;align-items:center;gap:6px;padding:0 12px 0 11px;font:inherit;font-size:13px;font-weight:700;cursor:pointer}
 .sleepb.on{background:var(--o);color:#1a0e08}
@@ -60,6 +60,10 @@ h2.sec{margin:6px 0 10px;font-size:15px;font-weight:700;color:#ff9b6a}
 .prow input[type=range]{flex:1}
 .link{border:0;background:transparent;color:#ff9b7a;font:inherit;font-size:14px;text-decoration:underline;min-height:44px;cursor:pointer;padding:0}
 .msg{font-size:13px;color:#ffb38a;min-height:1em;margin:0 0 6px}
+.wrow{display:flex;gap:8px;align-items:center;margin-bottom:8px}
+.wrow .in{flex:1;height:44px}
+.wnum{flex:none;width:26px;font-weight:700;color:#9fb1c2;text-align:center}
+select.in{appearance:auto}
 .grp{padding:12px 14px 6px;background:#0d1b2a;font-size:12px;font-weight:700;color:#ff9b6a}
 .wheel{position:relative;width:min(92vw,46vh);aspect-ratio:1;touch-action:none}
 .wheel svg{position:absolute;inset:0;width:100%;height:100%;overflow:visible}
@@ -173,7 +177,10 @@ label{display:flex;flex-direction:column;gap:6px;font-size:13px;color:#c5d2de}
 <button class="link" id="photoDel">Retirer ma photo</button>
 </div>
 <p class="msg" id="bgMsg" role="status"></p>
-<h2 class="sec">Mes stations</h2>
+<h2 class="sec">Mes roues</h2>
+<div id="wheels"></div>
+<button class="link" id="addWheel">+ Ajouter une roue</button>
+<h2 class="sec" style="margin-top:16px">Mes stations</h2>
 <div class="list" id="list"></div>
 <form id="form" novalidate>
 <div class="ft" id="ftitle">Nouvelle station</div>
@@ -181,8 +188,10 @@ label{display:flex;flex-direction:column;gap:6px;font-size:13px;color:#c5d2de}
 <label>Style (facultatif)<input class="in" id="fg" maxlength="40"></label>
 <label>Sigle sur la roue (4 lettres max)<input class="in" id="ft" maxlength="4"></label>
 <label>Adresse du flux (mp3, aac, m3u8)<input class="in" id="fu" type="url" inputmode="url" placeholder="https://…/stream.mp3"></label>
+<label>Roue<select class="in" id="fw"></select></label>
 <div class="hint">Sur le site de la radio : appui long sur le bouton du lecteur ou le lien « écouter » → copier l'adresse du lien.</div>
 <div><div style="font-size:13px;color:#c5d2de;margin-bottom:8px">Couleur</div><div class="sw" id="sw"></div></div>
+<p class="msg" id="fmsg" role="status"></p>
 <div class="btns"><button type="button" class="b b2" id="fcancel">Annuler</button><button type="submit" class="b b1">Enregistrer</button></div>
 </form>
 <p class="verfoot" id="verfoot"></p>
@@ -194,21 +203,36 @@ label{display:flex;flex-direction:column;gap:6px;font-size:13px;color:#c5d2de}
 const NATIVE = window.AndroidRadio || null;
 const DEF = [
   /* Roue 1 · Électro & chill */
-  {n:'NTI', g:'Mix & Dance · Nantes 93.4', t:'NTI', c:'#1565c0', u:'http://streaming.radionti.com/nti-128.mp3', alt:'https://proxy.webradio.tools/streaming.radionti.com:80/nti-128.mp3'},
-  {n:'Radio Meuh', g:'Électro, groove', t:'MEUH', c:'#e0a100', u:'http://radiomeuh.ice.infomaniak.ch/radiomeuh-128.mp3', alt:'https://radiomeuh2.ice.infomaniak.ch/radiomeuh2-128.mp3'},
-  {n:'BOM Psytrance', g:'Psytrance · 1.FM', t:'PSY', c:'#00897b', u:'https://strm112.1.fm/psytrance_mobile_mp3', alt:'http://strm112.1.fm/psytrance_mobile_mp3'},
-  {n:'Radio Nova', g:'Éclectique, groove', t:'NOVA', c:'#d81b60', u:'https://novazz.ice.infomaniak.ch/novazz-128.mp3', alt:'http://novazz.ice.infomaniak.ch/novazz-128.mp3'},
-  {n:'LYL Radio', g:'Indé · Lyon', t:'LYL', c:'#6a4bc4', u:'https://icecast.lyl.live/live'},
-  {n:'Station Station', g:'Club, indé', t:'STST', c:'#455a64', u:'https://libretime.stationstation.fr/main'},
-  {n:'Moss Garden', g:'Ambient', t:'MOSS', c:'#558b2f', u:'https://radio.moss.garden/listen/moss_garden/radio.mp3'},
+  {w:0, n:'NTI', g:'Mix & Dance · Nantes 93.4', t:'NTI', c:'#1565c0', u:'http://streaming.radionti.com/nti-128.mp3', alt:'https://proxy.webradio.tools/streaming.radionti.com:80/nti-128.mp3'},
+  {w:0, n:'Radio Meuh', g:'Électro, groove', t:'MEUH', c:'#e0a100', u:'http://radiomeuh.ice.infomaniak.ch/radiomeuh-128.mp3', alt:'https://radiomeuh2.ice.infomaniak.ch/radiomeuh2-128.mp3'},
+  {w:0, n:'BOM Psytrance', g:'Psytrance · 1.FM', t:'PSY', c:'#00897b', u:'https://strm112.1.fm/psytrance_mobile_mp3', alt:'http://strm112.1.fm/psytrance_mobile_mp3'},
+  {w:0, n:'Radio Nova', g:'Éclectique, groove', t:'NOVA', c:'#d81b60', u:'https://novazz.ice.infomaniak.ch/novazz-128.mp3', alt:'http://novazz.ice.infomaniak.ch/novazz-128.mp3'},
+  {w:0, n:'LYL Radio', g:'Indé · Lyon', t:'LYL', c:'#6a4bc4', u:'https://icecast.lyl.live/live'},
+  {w:0, n:'Station Station', g:'Club, indé', t:'STST', c:'#455a64', u:'https://libretime.stationstation.fr/main'},
+  {w:0, n:'Moss Garden', g:'Ambient', t:'MOSS', c:'#558b2f', u:'https://radio.moss.garden/listen/moss_garden/radio.mp3'},
   /* Roue 2 · Rock, groove, jazz & reggae */
-  {n:'OÜI FM Alternatif', g:'Rock alternatif, métal', t:'OUI', c:'#c62828', u:'http://ouifm2.ice.infomaniak.ch/ouifm2.mp3', alt:'http://alternatif.stream.ouifm.fr/ouifm2.mp3'},
-  {n:'Couleur 3', g:'Rock, alternatif · Suisse', t:'C3', c:'#ef6c00', u:'https://stream.srg-ssr.ch/m/couleur3/mp3_128', alt:'http://stream.srg-ssr.ch/m/couleur3/mp3_128'},
-  {n:"Prun'", g:'Radio étudiante · Nantes', t:'PRUN', c:'#8e24aa', u:'https://www.prun.net/stream'},
-  {n:'Groove Cabane', g:'Funk, soul', t:'GRV', c:'#f4511e', u:'https://listen.radioking.com/radio/314264/stream/361499'},
-  {n:'TSF Jazz', g:'Jazz', t:'TSF', c:'#283593', u:'http://tsfjazz.ice.infomaniak.ch/tsfjazz-high.mp3', alt:'https://tsfjazz.ice.infomaniak.ch/tsfjazz-high.mp3'},
-  {n:'FIP Reggae', g:'Reggae, dub, dancehall', t:'FIP', c:'#2e7d32', u:'https://icecast.radiofrance.fr/fipreggae-midfi.mp3', alt:'https://icecast.radiofrance.fr/fipreggae-hifi.aac'},
-  {n:'SomaFM Heavyweight Reggae', g:'Reggae roots', t:'SOMA', c:'#00695c', u:'https://ice5.somafm.com/reggae-256-mp3', alt:'http://ice5.somafm.com/reggae-256-mp3'}
+  {w:1, n:'OÜI FM Alternatif', g:'Rock alternatif, métal', t:'OUI', c:'#c62828', u:'http://ouifm2.ice.infomaniak.ch/ouifm2.mp3', alt:'http://alternatif.stream.ouifm.fr/ouifm2.mp3'},
+  {w:1, n:'Couleur 3', g:'Rock, alternatif · Suisse', t:'C3', c:'#ef6c00', u:'https://stream.srg-ssr.ch/m/couleur3/mp3_128', alt:'http://stream.srg-ssr.ch/m/couleur3/mp3_128'},
+  {w:1, n:"Prun'", g:'Radio étudiante · Nantes', t:'PRUN', c:'#8e24aa', u:'https://www.prun.net/stream'},
+  {w:1, n:'Groove Cabane', g:'Funk, soul', t:'GRV', c:'#f4511e', u:'https://listen.radioking.com/radio/314264/stream/361499'},
+  {w:1, n:'TSF Jazz', g:'Jazz', t:'TSF', c:'#283593', u:'http://tsfjazz.ice.infomaniak.ch/tsfjazz-high.mp3', alt:'https://tsfjazz.ice.infomaniak.ch/tsfjazz-high.mp3'},
+  {w:1, n:'FIP Reggae', g:'Reggae, dub, dancehall', t:'FIP', c:'#2e7d32', u:'https://icecast.radiofrance.fr/fipreggae-midfi.mp3', alt:'https://icecast.radiofrance.fr/fipreggae-hifi.aac'},
+  {w:1, n:'SomaFM Heavyweight Reggae', g:'Reggae roots', t:'SOMA', c:'#00695c', u:'https://ice5.somafm.com/reggae-256-mp3', alt:'http://ice5.somafm.com/reggae-256-mp3'},
+  /* Roue 3 · Francophones : sans pub & campus */
+  {w:2, n:'FIP', g:'Éclectique, sans pub', t:'FIP', c:'#e2007a', u:'https://icecast.radiofrance.fr/fip-midfi.mp3', alt:'https://icecast.radiofrance.fr/fip-hifi.aac'},
+  {w:2, n:'Couleur 3', g:'Rock, alternatif · Suisse', t:'C3', c:'#ef6c00', u:'https://stream.srg-ssr.ch/m/couleur3/mp3_128', alt:'http://stream.srg-ssr.ch/m/couleur3/mp3_128'},
+  {w:2, n:'Radio Meuh', g:'Électro, groove', t:'MEUH', c:'#e0a100', u:'http://radiomeuh.ice.infomaniak.ch/radiomeuh-128.mp3', alt:'https://radiomeuh2.ice.infomaniak.ch/radiomeuh2-128.mp3'},
+  {w:2, n:'Radio Campus Paris', g:'Campus · Paris', t:'RCP', c:'#3949ab', u:'http://stream.radiocampusparis.org:8000/stream_rcp', alt:'http://www.radiocampusparis.org/stream/'},
+  {w:2, n:'Radio Grenouille', g:'Culturelle & campus · Marseille', t:'GREN', c:'#43a047', u:'http://live.radiogrenouille.com/live'},
+  {w:2, n:'CISM 89.3', g:'Campus · Montréal', t:'CISM', c:'#c62828', u:'https://stream03.ustream.ca/cism128.mp3', alt:'http://stream03.ustream.ca:8000/cism128.mp3'},
+  {w:2, n:'Radio Campus Bruxelles', g:'Campus · ULB 92.1', t:'RCB', c:'#00838f', u:'http://streamer.radiocampus.be/stream.mp3'},
+  {w:2, n:'Le Mellotron', g:'Soul, hip-hop, jazz · Paris', t:'MELL', c:'#6d4c41', u:'https://listen.radioking.com/radio/477719/stream/534044'},
+  /* Roue 4 · Francophones : assos & indés */
+  {w:3, n:'Aligre FM', g:'Associative · Paris', t:'ALIG', c:'#5e35b1', u:'http://sv3.vestaradio.com:9468/;stream.mp3'},
+  {w:3, n:'LYL Radio', g:'Indé · Lyon', t:'LYL', c:'#6a4bc4', u:'https://icecast.lyl.live/live'},
+  {w:3, n:"Prun'", g:'Radio étudiante · Nantes', t:'PRUN', c:'#8e24aa', u:'https://www.prun.net/stream'},
+  {w:3, n:'Kiosk Radio', g:'Indé · Bruxelles', t:'KIOS', c:'#f9a825', u:'https://kioskradiobxl.out.airtime.pro/kioskradiobxl_b'},
+  {w:3, n:'Station Station', g:'Club, indé', t:'STST', c:'#455a64', u:'https://libretime.stationstation.fr/main'}
 ];
 const COLORS = ['#ff7a3d','#7b2d8e','#e0a100','#0f7c8c','#e2462f','#1565c0','#2e7d32','#d81b60'];
 const OFF = {n:'Radio coupée', g:'Silence', t:'OFF', c:'#3a4450', u:''};
@@ -217,8 +241,13 @@ const esc = s => String(s).replace(/[&<>"']/g, ch => ({'&':'&amp;','<':'&lt;','>
 const get = (k, d) => { try { const v = localStorage.getItem(k); return v === null ? d : JSON.parse(v); } catch (e) { return d; } };
 const put = (k, v) => { try { localStorage.setItem(k, JSON.stringify(v)); } catch (e) {} };
 
-let st = get('rw-stations4', null);
+const DEF_LABELS = ['Électro & chill', 'Rock, groove, jazz & reggae', 'Franco · Sans pub & campus', 'Franco · Assos & indés'];
+let st = get('rw-stations5', null);
 if (!Array.isArray(st) || !st.length) st = DEF.map(x => ({...x}));
+st.forEach(s => { if (!(s.w >= 0)) s.w = 0; });
+let labels = get('rw-labels5', null);
+if (!Array.isArray(labels) || !labels.length) labels = DEF_LABELS.slice();
+const saveSt = () => { put('rw-stations5', st); put('rw-labels5', labels); };
 let cur = 0, hi = 0, state = 'idle', title = '', lastOn = get('rw-last', 1), vol = get('rw-vol', 0.8);
 const list = () => [OFF, ...st];
 
@@ -272,12 +301,14 @@ function tick() { try { if (NATIVE) NATIVE.tick(); else if (navigator.vibrate) n
 
 /* ---------- roue ---------- */
 const svg = $('wsvg'), C = 175, R = 128;
-const PER = 7;
+const PER = 8;
 let page = 0;
-const pages = () => Math.max(1, Math.ceil(st.length / PER));
-const pageOf = g => g > 0 ? Math.floor((g - 1) / PER) : page;
+const pages = () => Math.max(1, labels.length, ...st.map(s => s.w + 1));
+const pageOf = g => g > 0 && st[g - 1] ? st[g - 1].w : page;
+const countIn = (p, skip = -1) => st.filter((s, i) => s.w === p && i !== skip).length;
+const wname = p => labels[p] || 'Roue ' + (p + 1);
 /* emplacements de la roue affichée : 0 = OFF, puis les stations de la page (index globaux) */
-const slots = () => { const a = [0]; for (let k = page * PER; k < Math.min(st.length, page * PER + PER); k++) a.push(k + 1); return a; };
+const slots = () => { const a = [0]; st.forEach((s, i) => { if (s.w === page) a.push(i + 1); }); return a; };
 const pos = (i, N) => { const a = -Math.PI / 2 + i * 2 * Math.PI / N; return [C + R * Math.cos(a), C + R * Math.sin(a)]; };
 function draw() {
   if (page > pages() - 1) page = pages() - 1;
@@ -302,7 +333,7 @@ function pager() {
   const n = pages();
   $('pager').hidden = n < 2;
   $('dots').innerHTML = Array.from({length: n}, (_, k) => `<span class="dot${k === page ? ' on' : ''}"></span>`).join('');
-  $('plabel').textContent = 'Roue ' + (page + 1) + '/' + n;
+  $('plabel').textContent = wname(page);
 }
 function setPage(p) {
   const n = pages(); if (n < 2) return;
@@ -405,14 +436,27 @@ const sigle = n => (n.replace(/^radio\s+/i, '').replace(/[^0-9a-z]/gi, '').slice
 function renderList() {
   const up = '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M6 15l6-6 6 6"/></svg>';
   const dn = '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M6 9l6 6 6-6"/></svg>';
-  $('list').innerHTML = st.map((s, i) => (i % PER === 0 ? `<div class="grp">Roue ${i / PER + 1}</div>` : '') + `<div class="it">
+  const edit = '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 20h4L19 9l-4-4L4 16z"/></svg>';
+  const del = '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M5 7h14M10 11v6M14 11v6M7 7l1 12h8l1-12M9 7V4h6v3"/></svg>';
+  let out = '';
+  for (let p = 0; p < pages(); p++) {
+    const idx = st.map((s, i) => i).filter(i => st[i].w === p);
+    out += `<div class="grp">${esc(wname(p))} · ${idx.length}/${PER}</div>`;
+    if (!idx.length) out += `<div class="it"><div class="g">Roue vide</div></div>`;
+    idx.forEach((i, k) => {
+      const s = st[i];
+      out += `<div class="it">
 <div class="badge" style="background:${esc(s.c)}">${esc(s.t)}</div>
 <div class="grow"><div class="n">${esc(s.n)}</div><div class="g${s.u ? '' : ' warn'}">${s.u ? esc(s.g || s.u) : 'Flux à renseigner'}</div></div>
-<button class="ib" data-act="up" data-i="${i}" aria-label="Monter ${esc(s.n)}"${i ? '' : ' disabled style="opacity:.25"'}>${up}</button>
-<button class="ib" data-act="down" data-i="${i}" aria-label="Descendre ${esc(s.n)}"${i < st.length - 1 ? '' : ' disabled style="opacity:.25"'}>${dn}</button>
-<button class="ib" data-act="edit" data-i="${i}" aria-label="Modifier ${esc(s.n)}"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 20h4L19 9l-4-4L4 16z"/></svg></button>
-<button class="ib del" data-act="del" data-i="${i}" aria-label="Supprimer ${esc(s.n)}"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M5 7h14M10 11v6M14 11v6M7 7l1 12h8l1-12M9 7V4h6v3"/></svg></button>
-</div>`).join('');
+<button class="ib" data-act="up" data-i="${i}" aria-label="Monter ${esc(s.n)}"${k ? '' : ' disabled style="opacity:.25"'}>${up}</button>
+<button class="ib" data-act="down" data-i="${i}" aria-label="Descendre ${esc(s.n)}"${k < idx.length - 1 ? '' : ' disabled style="opacity:.25"'}>${dn}</button>
+<button class="ib" data-act="edit" data-i="${i}" aria-label="Modifier ${esc(s.n)}">${edit}</button>
+<button class="ib del" data-act="del" data-i="${i}" aria-label="Supprimer ${esc(s.n)}">${del}</button>
+</div>`;
+    });
+  }
+  $('list').innerHTML = out;
+  renderWheels();
 }
 function renderSw() {
   $('sw').innerHTML = COLORS.map(c => `<button type="button" data-c="${c}" aria-label="Couleur ${c}" aria-pressed="${c === color}" style="background:${c}"></button>`).join('');
@@ -422,6 +466,10 @@ function fillForm(i) {
   const s = i >= 0 ? st[i] : {n:'', g:'', t:'', u:'', c:COLORS[st.length % COLORS.length]};
   $('ftitle').textContent = i >= 0 ? 'Modifier ' + s.n : 'Nouvelle station';
   $('fn').value = s.n; $('fg').value = s.g || ''; $('ft').value = s.t; $('fu').value = s.u;
+  let w = i >= 0 ? s.w : page;
+  if (i < 0 && countIn(w) >= PER) { const f = labels.findIndex((l, p) => countIn(p) < PER); w = f >= 0 ? f : w; }
+  $('fw').innerHTML = labels.map((l, p) => { const n = countIn(p, i); return `<option value="${p}"${p === w ? ' selected' : ''}${n >= PER ? ' disabled' : ''}>${esc(l)} (${n}/${PER})</option>`; }).join('');
+  $('fmsg').textContent = '';
   color = s.c; renderSw();
 }
 function openPanel() { renderList(); fillForm(-1); panel.classList.add('open'); }
@@ -432,13 +480,31 @@ $('closeSt').addEventListener('click', closePanel);
 $('sw').addEventListener('click', e => { const b = e.target.closest('button'); if (!b) return; color = b.dataset.c; renderSw(); });
 $('fn').addEventListener('input', () => { if (editing < 0) $('ft').value = sigle($('fn').value); });
 $('fcancel').addEventListener('click', () => fillForm(-1));
+function renderWheels() {
+  const del = '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M5 7h14M10 11v6M14 11v6M7 7l1 12h8l1-12M9 7V4h6v3"/></svg>';
+  $('wheels').innerHTML = labels.map((l, p) => { const n = countIn(p), can = !n && labels.length > 1;
+    return `<div class="wrow"><span class="wnum">${p + 1}</span><input class="in" data-p="${p}" maxlength="30" value="${esc(l)}" aria-label="Nom de la roue ${p + 1}">`
+      + `<button class="ib del" data-delw="${p}" aria-label="Supprimer la roue ${p + 1}"${can ? '' : ' disabled style="opacity:.25"'}>${del}</button></div>`; }).join('');
+}
+$('wheels').addEventListener('input', e => { const p = e.target.dataset.p; if (p === undefined) return; labels[+p] = e.target.value; pager(); });
+$('wheels').addEventListener('change', e => { const p = e.target.dataset.p; if (p === undefined) return; labels[+p] = e.target.value.trim() || 'Roue ' + (+p + 1); saveSt(); renderList(); fillForm(editing); pager(); });
+$('wheels').addEventListener('click', e => {
+  const b = e.target.closest('button[data-delw]'); if (!b || b.disabled) return;
+  const p = +b.dataset.delw; if (countIn(p) || labels.length < 2) return;
+  labels.splice(p, 1); st.forEach(s => { if (s.w > p) s.w--; });
+  if (page >= labels.length) page = labels.length - 1;
+  hi = cur && pageOf(cur) === page ? cur : 0;
+  saveSt(); renderList(); fillForm(-1); draw();
+});
+$('addWheel').addEventListener('click', () => { labels.push('Roue ' + (labels.length + 1)); saveSt(); renderList(); fillForm(-1); draw(); });
 $('list').addEventListener('click', e => {
   const b = e.target.closest('button'); if (!b) return;
   const i = +b.dataset.i;
   const act = b.dataset.act;
   if (act === 'edit') { fillForm(i); $('fn').focus(); return; }
   if (act === 'up' || act === 'down') {
-    const j = act === 'up' ? i - 1 : i + 1; if (j < 0 || j >= st.length) return;
+    const idx = st.map((s, q) => q).filter(q => st[q].w === st[i].w), k = idx.indexOf(i);
+    const j = idx[act === 'up' ? k - 1 : k + 1]; if (j === undefined) return;
     [st[i], st[j]] = [st[j], st[i]];
     const sw = g => g === i + 1 ? j + 1 : g === j + 1 ? i + 1 : g;
     cur = sw(cur); lastOn = sw(lastOn); put('rw-last', lastOn);
@@ -450,20 +516,23 @@ $('list').addEventListener('click', e => {
   }
   if (page > pages() - 1) page = pages() - 1;
   hi = cur && pageOf(cur) === page ? cur : 0;
-  put('rw-stations4', st); renderList(); draw();
+  saveSt(); renderList(); draw();
 });
 $('form').addEventListener('submit', e => {
   e.preventDefault();
   const n = $('fn').value.trim(); if (!n) { $('fn').focus(); return; }
-  const s = {n, g:$('fg').value.trim(), t:($('ft').value.trim() || sigle(n)).toUpperCase().slice(0, 4), u:$('fu').value.trim(), c:color};
+  const w = +$('fw').value;
+  if (countIn(w, editing) >= PER) { $('fmsg').textContent = 'Cette roue est pleine (8 stations). Choisis-en une autre ou ajoute une roue.'; return; }
+  const s = {w, n, g:$('fg').value.trim(), t:($('ft').value.trim() || sigle(n)).toUpperCase().slice(0, 4), u:$('fu').value.trim(), c:color};
   if (editing >= 0) {
     const was = st[editing]; if (was.u === s.u && was.alt) s.alt = was.alt; st[editing] = s;
     if (editing + 1 === cur && was.u !== s.u) { state = 'idle'; cur = 0; page = pageOf(editing + 1); tune(editing + 1); }
   } else st.push(s);
-  put('rw-stations4', st); renderList(); fillForm(-1); draw();
+  hi = cur && pageOf(cur) === page ? cur : 0;
+  saveSt(); renderList(); fillForm(-1); draw();
 });
 $('reset').addEventListener('click', () => {
-  stopP(); cur = 0; hi = 0; page = 0; st = DEF.map(x => ({...x})); put('rw-stations4', st); renderList(); fillForm(-1); draw();
+  stopP(); cur = 0; hi = 0; page = 0; st = DEF.map(x => ({...x})); labels = DEF_LABELS.slice(); saveSt(); renderList(); fillForm(-1); draw();
 });
 
 /* ---------- arrêt automatique ---------- */
