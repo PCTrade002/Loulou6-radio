@@ -243,8 +243,10 @@ class MainActivity : ComponentActivity() {
             controller?.volume = v.toFloat().coerceIn(0f, 1f)
         }
 
+        // Synchrone (pas de runOnUiThread) : la page relit le temps restant juste après,
+        // il doit déjà être à jour. Le service ne fait que programmer un Handler, ce qui est sûr ici.
         @JavascriptInterface
-        fun setSleep(minutes: Int) = runOnUiThread {
+        fun setSleep(minutes: Int) {
             RadioService.instance?.setSleep(minutes)
         }
 
@@ -252,7 +254,7 @@ class MainActivity : ComponentActivity() {
         fun sleepLeft(): Double = (RadioService.instance?.sleepLeft() ?: 0L).toDouble()
 
         @JavascriptInterface
-        fun setShuffle(minutes: Int, stations: String) = runOnUiThread {
+        fun setShuffle(minutes: Int, stations: String) {
             RadioService.instance?.setShuffle(minutes, stations)
         }
 

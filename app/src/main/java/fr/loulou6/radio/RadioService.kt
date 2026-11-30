@@ -28,7 +28,7 @@ class RadioService : MediaSessionService() {
 
     private var session: MediaSession? = null
     private val handler = Handler(Looper.getMainLooper())
-    private var sleepAt = 0L
+    @Volatile private var sleepAt = 0L
     /** Arrêt automatique : coupe la radio et vide la liste de lecture. */
     private val sleepRunnable = Runnable {
         sleepAt = 0L
@@ -40,9 +40,9 @@ class RadioService : MediaSessionService() {
 
     /* ---------- mode aléatoire : change de station toutes les N minutes, avec un jingle ---------- */
     private class St(val u: String, val n: String, val g: String)
-    private var shuffleList: List<St> = emptyList()
-    private var shuffleMs = 0L
-    private var shuffleAt = 0L
+    @Volatile private var shuffleList: List<St> = emptyList()
+    @Volatile private var shuffleMs = 0L
+    @Volatile private var shuffleAt = 0L
     private var prevUrl = ""
     private val shuffleRunnable = object : Runnable {
         override fun run() {

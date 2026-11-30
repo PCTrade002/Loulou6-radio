@@ -840,6 +840,7 @@ function setSleep(m) {
     if (m > 0) { localEnd = Date.now() + m * 60000; localT = setTimeout(() => { localEnd = 0; stopP(); title = ''; draw(); showSleep(); }, m * 60000); }
   }
   showSleep();
+  setTimeout(showSleep, 400); setTimeout(showSleep, 1500);
 }
 function showSleep() {
   const left = sleepLeft(), on = left > 0;
@@ -982,6 +983,8 @@ function setShuffle(m) {
   if (NATIVE && NATIVE.setShuffle) NATIVE.setShuffle(m, JSON.stringify(shufPool().map(i => { const s = list()[i]; return {u: s.u, n: s.n, g: s.g || ''}; })));
   else shufLocal(m * 60000);
   showShuf();
+  /* Filet de sécurité : relit le chrono un peu après, le temps que le service l'ait programmé. */
+  setTimeout(showShuf, 400); setTimeout(showShuf, 1500);
 }
 function showShuf() {
   const left = shufLeft(), on = left > 0;
