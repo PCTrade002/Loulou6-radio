@@ -131,8 +131,12 @@ label{display:flex;flex-direction:column;gap:6px;font-size:13px;color:#c5d2de}
 .itl .l2{font-size:64px;letter-spacing:1px}
 .itl .l3{font-size:52px;letter-spacing:4px;color:var(--o)}
 .isub{margin-top:18px;font-size:13px;font-weight:600;letter-spacing:3px;color:var(--peach)}
-.ibar{margin-top:26px;width:180px;height:5px;border-radius:3px;background:rgba(255,255,255,.15);overflow:hidden}
+.itrack{position:relative;margin-top:22px;width:200px;padding-top:26px}
+.ibar{height:5px;border-radius:3px;background:rgba(255,255,255,.15);overflow:hidden}
 .ibar i{display:block;height:100%;width:0;background:var(--o)}
+.bike{position:absolute;top:0;left:-20px;width:42px;height:28px}
+.bike .wh{transform-box:fill-box;transform-origin:center;animation:spin .35s linear infinite}
+@keyframes spin{to{transform:rotate(360deg)}}
 @media (prefers-reduced-motion:reduce){.scene{transition:none}}
 </style>
 </head>
@@ -143,7 +147,11 @@ label{display:flex;flex-direction:column;gap:6px;font-size:13px;color:#c5d2de}
 <div class="ico"><img src="icon.png" alt=""></div>
 <div class="itl" aria-label="West Coast Gang"><span class="l1">West</span><span class="l2">Coast</span><span class="l3">Gang</span></div>
 <div class="isub">LOULOU6 RADIO</div>
-<div class="ibar"><i id="ibar"></i></div>
+<div class="itrack"><svg class="bike" id="bike" viewBox="0 0 42 28" fill="none" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+<g class="wh" stroke="#fff" stroke-width="2"><circle cx="9" cy="19" r="7"/><path d="M9 12v14M2 19h14" stroke-width="1"/></g>
+<g class="wh" stroke="#fff" stroke-width="2"><circle cx="33" cy="19" r="7"/><path d="M33 12v14M26 19h14" stroke-width="1"/></g>
+<path d="M9 19l11 0 9-10M20 19l-4-11M16 8h13M29 9l4 10M14 7h5M29 9l-1-4h4" stroke="var(--o)" stroke-width="2.4"/>
+</svg><div class="ibar"><i id="ibar"></i></div></div>
 </div>
 </div>
 
@@ -834,7 +842,7 @@ showSleep();
     const done = () => { T.forEach(clearTimeout); box.classList.add('out'); setTimeout(() => { box.hidden = true; }, 500); };
     box.hidden = false;
     box.addEventListener('click', done);
-    at(60, () => { $('ibar').style.transition = 'width 1.6s linear'; $('ibar').style.width = '100%'; });
+    at(60, () => { $('ibar').style.transition = 'width 1.6s linear'; $('ibar').style.width = '100%'; $('bike').style.transition = 'left 1.6s linear'; $('bike').style.left = '180px'; });
     at(1900, done);
   }
 }
