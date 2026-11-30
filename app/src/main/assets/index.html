@@ -343,7 +343,7 @@ const DEF = [
   {w:5, n:'The Funky Channel', g:'Funk, P-funk · ≈ Bounce FM', t:'FNKC', c:'#f57c00', u:'http://cast3.my-control-panel.com:8170/stream'},
   {w:5, n:'Deeper Shades of House', g:'House · ≈ SF-UR', t:'HOUS', c:'#0277bd', u:'https://andromeda.housejunkie.ca/radio/8000/radio.mp3', d:'housejunkie.ca'},
   {w:5, n:'KEXP', g:'Rock alternatif · ≈ Radio X', t:'KEXP', c:'#c2185b', u:'https://kexp.streamguys1.com/kexp160.aac', d:'kexp.org'},
-  {w:5, n:'Radio Caroline', g:'Classic rock · ≈ K-DST', t:'CARO', c:'#6d4c41', u:'http://78.129.202.200:8040/', d:'radiocaroline.co.uk'},
+  {w:5, n:'Latina', g:'Salsa, reggaeton, bachata · Paris', t:'LAT', c:'#e53935', u:'https://start-latina.ice.infomaniak.ch/start-latina-high.mp3', alt:'http://broadcast.infomaniak.ch/start-latina-high.mp3', d:'latina.fr'},
   {w:5, n:'La Mega 97.9', g:'Salsa, reggaeton, bachata · New York', t:'MEGA', c:'#00897b', u:'https://liveaudio.lamusica.com/NY_WSKQ_icy', d:'lamusica.com'},
   {w:0, n:"L'Autre Radio", g:'Associative · Mayenne 107.9', t:'AUTR', c:'#7b1fa2', u:'http://diffusion.lafrap.fr/lautredirect.mp3', alt:'http://80.82.229.202:8000/lautredirect.mp3', d:'lautreradio.fr'},
   {w:0, n:'Radio Phénix', g:'Radio campus · Caen 92.7', t:'PHNX', c:'#ef6c00', u:'https://live.radio-campus.org:8002/caen.mp3', alt:'http://www.radiocampus.fr/audio/live/radio-phenix', d:'phenix.fm'},
@@ -365,9 +365,10 @@ const DEF_LABELS = ['Meilleur Pote', 'Électro & groove', 'Rock & radios locales
 let st = get('rw-stations13', null);
 if (!Array.isArray(st) || !st.length) st = DEF.map(x => ({...x}));
 st.forEach(s => { if (!(s.w >= 0)) s.w = 0; });
-/* Stations remplacées : Radio Nopal → La Suavecita, Synthetic FM (coupures) → SomaFM Underground 80s. Les autres ne bougent pas. */
+/* Stations remplacées : Radio Nopal → La Suavecita, Synthetic FM (coupures) → SomaFM Underground 80s,
+   Radio Caroline → Latina. Les autres ne bougent pas. */
 { let ch = false;
-  [['Radio Nopal', 'La Suavecita'], ['Synthetic FM', 'SomaFM Underground 80s']].forEach(([a, b]) => {
+  [['Radio Nopal', 'La Suavecita'], ['Synthetic FM', 'SomaFM Underground 80s'], ['Radio Caroline', 'Latina']].forEach(([a, b]) => {
     const k = st.findIndex(s => s.n === a), nw = DEF.find(s => s.n === b);
     if (k >= 0 && nw) { st[k] = {...nw, w: st[k].w}; ch = true; }
   });
