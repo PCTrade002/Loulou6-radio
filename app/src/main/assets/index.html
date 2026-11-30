@@ -34,7 +34,6 @@ header{display:flex;align-items:center;justify-content:space-between;padding:12p
 .quote{margin:2px 18px 0;max-width:560px;min-height:2.8em;font-size:13px;line-height:1.4;font-style:italic;color:var(--peach);text-align:center;transition:opacity .6s;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;cursor:pointer}
 .quote b{font-style:normal;font-weight:600;color:rgba(255,255,255,.6)}
 .quote.fade{opacity:0}
-.qta{width:100%;min-height:180px;border-radius:12px;border:1px solid #2d4660;background:#0d1b2a;color:#fff;padding:10px 12px;font:inherit;font-size:14px;line-height:1.45;resize:vertical;-webkit-user-select:text;user-select:text}
 .plabel{font-size:12px;font-weight:600;color:var(--peach);min-width:56px;max-width:44vw;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;text-align:center}
 .hbtns{display:flex;gap:8px;align-items:center}
 .sleepb{height:44px;border-radius:22px;border:0;background:rgba(0,0,0,.38);color:#fff;display:flex;align-items:center;gap:6px;padding:0 12px 0 11px;font:inherit;font-size:13px;font-weight:700;cursor:pointer}
@@ -245,11 +244,6 @@ label{display:flex;flex-direction:column;gap:6px;font-size:13px;color:#c5d2de}
 <h2 class="sec">Pastilles des radios</h2>
 <div class="seg" id="seg"><button data-m="color">Couleur & sigle</button><button data-m="logo">Logo</button></div>
 <button class="link" id="relogo">Rechercher à nouveau les logos</button>
-<h2 class="sec" style="margin-top:12px">Citations</h2>
-<p class="hint" style="margin:0 0 8px">Une par ligne. Pour le personnage, ajoute « — Nom » à la fin. Elles changent toutes les 3 minutes ; touche la citation pour passer à la suivante.</p>
-<textarea class="qta" id="qta" spellcheck="false" aria-label="Citations, une par ligne"></textarea>
-<p class="msg" id="qmsg" role="status"></p>
-<button class="link" id="qreset">Remettre les citations d'origine</button>
 <h2 class="sec" style="margin-top:12px">Mes roues</h2>
 <div id="wheels"></div>
 <button class="link" id="addWheel">+ Ajouter une roue</button>
@@ -1024,7 +1018,7 @@ document.addEventListener('visibilitychange', () => { if (!document.hidden) show
 
 /* ---------- citations ----------
    Une citation sous le nom de la roue, changée toutes les 3 minutes (ordre mélangé, sans répétition
-   avant d'avoir tout vu). Liste modifiable dans Réglages, gardée dans localStorage (rw-quotes). */
+   avant d'avoir tout vu). Touche la citation pour passer à la suivante. Liste fixe, ci-dessous. */
 const DEF_QUOTES = [
   "Oh mon Dieu, ils ont tué Kenny ! — Stan",
   "Espèces d'enfoirés ! — Kyle",
@@ -1041,8 +1035,7 @@ const DEF_QUOTES = [
   "M'voyez ? — M. Mackey",
   "Oh, hamburgers ! — Butters",
 ];
-let quotes = get('rw-quotes', null);
-if (!Array.isArray(quotes) || !quotes.length) quotes = DEF_QUOTES.slice();
+const quotes = DEF_QUOTES;
 let qDeck = [], qTimer = null;
 const QUOTE_MS = 3 * 60000;
 function showQuote() {
@@ -1058,13 +1051,6 @@ function showQuote() {
   clearTimeout(qTimer); qTimer = setTimeout(showQuote, QUOTE_MS);
 }
 $('quote').addEventListener('click', showQuote);
-function renderQuotes() { $('qta').value = quotes.join('\n'); $('qmsg').textContent = quotes.length + ' citation' + (quotes.length > 1 ? 's' : ''); }
-$('qta').addEventListener('change', () => {
-  quotes = $('qta').value.split('\n').map(x => x.trim()).filter(Boolean);
-  put('rw-quotes', quotes); qDeck = []; renderQuotes(); showQuote();
-});
-$('qreset').addEventListener('click', () => { quotes = DEF_QUOTES.slice(); put('rw-quotes', null); qDeck = []; renderQuotes(); showQuote(); });
-$('openSt').addEventListener('click', renderQuotes);
 showQuote();
 
 /* ---------- version ---------- */
