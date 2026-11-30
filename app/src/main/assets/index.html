@@ -406,11 +406,12 @@ function noise() {
 function tick() { try { if (NATIVE) NATIVE.tick(); else if (navigator.vibrate) navigator.vibrate(12); } catch (e) {} }
 
 /* ---------- logos ---------- */
-let badgeMode = get('rw-badge', 'color'), logoCache = get('rw-logos', {});
+let badgeMode = get('rw-badge2', 'logo'), logoCache = get('rw-logos2', {});
 const lookQ = []; let lookBusy = false;
 const hostOf = u => { try { return new URL(u).host.replace(/^www\./, ''); } catch (e) { return ''; } };
+const norm = x => String(x || '').normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase().replace(/[^a-z0-9]+/g, '');
 /* Une image n'est affichée qu'une fois chargée et assez grande (évite les icônes génériques de 16 px) */
-const logoOk = {};
+let logoOk = {};
 function checked(url) {
   if (!url) return '';
   if (url in logoOk) return logoOk[url] ? url : '';
@@ -421,33 +422,55 @@ function checked(url) {
   return '';
 }
 const siteIcon = d => 'https://www.google.com/s2/favicons?sz=128&domain=' + encodeURIComponent(d);
+/* Candidats, du plus fiable au moins fiable : logo saisi, icône haute définition du site, résultats de l'annuaire, favicon Google */
+function logoCands(s) {
+  const c = [];
+  if (s.logo) c.push(s.logo);
+  if (s.d) c.push('https://' + s.d + '/apple-touch-icon.png', 'https://www.' + s.d + '/apple-touch-icon.png');
+  if (Array.isArray(logoCache[s.n])) c.push(...logoCache[s.n]);
+  if (s.d) c.push(siteIcon(s.d));
+  return c;
+}
 function logoOf(s) {
   if (badgeMode !== 'logo' || !s || !s.u && !s.logo) return '';
-  if (s.logo) return checked(s.logo);
-  if (s.d) { const a = checked(siteIcon(s.d)); if (a) return a; }
-  if (s.n in logoCache) return checked(logoCache[s.n]);
-  if (!lookQ.includes(s)) { lookQ.push(s); setTimeout(runLook, 0); }
-  return '';
+  if (!s.logo && !(s.n in logoCache) && !lookQ.includes(s)) { lookQ.push(s); setTimeout(runLook, 0); }
+  let best = '';
+  for (const u of logoCands(s)) { const ok = checked(u); if (ok && !best) best = ok; }
+  return best;
 }
-/* Annuaire public Radio Browser : on prend la station dont le flux correspond, sinon celle au nom identique */
+/* Annuaire public Radio Browser (plusieurs serveurs) : recherche par adresse du flux, puis par nom */
+const RB = ['de1', 'fi1', 'nl1', 'at1'];
+function rbGet(path, cb, k = 0) {
+  if (k >= RB.length) { cb([]); return; }
+  httpGet('https://' + RB[k] + '.api.radio-browser.info/json/' + path, body => {
+    let arr = null; try { arr = JSON.parse(body); } catch (e) {}
+    if (Array.isArray(arr)) cb(arr); else rbGet(path, cb, k + 1);
+  });
+}
+function rbPick(arr, s) {
+  const hs = [hostOf(s.u), hostOf(s.alt || '')].filter(Boolean), n = norm(s.n), out = [];
+  const add = r => { if (r.favicon && !out.includes(r.favicon)) out.push(r.favicon); const h = hostOf(r.homepage || ''); if (h && !out.includes(siteIcon(h))) out.push(siteIcon(h)); };
+  arr.filter(r => hs.some(x => hostOf(r.url_resolved || '') === x || hostOf(r.url || '') === x)).forEach(add);
+  arr.filter(r => norm(r.name) === n).forEach(add);
+  arr.filter(r => n.length > 3 && (norm(r.name).includes(n) || n.includes(norm(r.name)) && norm(r.name).length > 3)).slice(0, 3).forEach(add);
+  return out;
+}
 function runLook() {
   if (lookBusy || !lookQ.length) return;
   lookBusy = true;
-  const s = lookQ.shift();
-  const url = 'https://de1.api.radio-browser.info/json/stations/search?limit=15&hidebroken=true&order=votes&reverse=true&name=' + encodeURIComponent(s.n);
-  httpGet(url, body => {
-    let fav = '';
-    try {
-      const arr = JSON.parse(body) || [], hs = [hostOf(s.u), hostOf(s.alt || '')].filter(Boolean);
-      const m = arr.find(r => r.favicon && hs.some(x => hostOf(r.url_resolved || '') === x || hostOf(r.url || '') === x))
-        || arr.find(r => r.favicon && String(r.name).trim().toLowerCase() === s.n.toLowerCase());
-      fav = m ? m.favicon : '';
-    } catch (e) {}
-    logoCache[s.n] = fav; put('rw-logos', logoCache);
+  const s = lookQ.shift(), found = [];
+  const finish = () => {
+    logoCache[s.n] = found.slice(0, 6); put('rw-logos2', logoCache);
     lookBusy = false;
-    if (fav) { draw(); if (typeof panel !== 'undefined' && panel.classList.contains('open')) renderList(); }
+    if (found.length) { draw(); if (typeof panel !== 'undefined' && panel.classList.contains('open')) renderList(); }
     runLook();
+  };
+  const byName = () => rbGet('stations/search?limit=30&hidebroken=true&order=votes&reverse=true&name=' + encodeURIComponent(s.n), arr => {
+    rbPick(arr, s).forEach(u => { if (!found.includes(u)) found.push(u); });
+    finish();
   });
+  if (s.u) rbGet('stations/byurl?url=' + encodeURIComponent(s.u), arr => { rbPick(arr.map(r => ({...r, name: s.n})), s).forEach(u => found.push(u)); byName(); });
+  else byName();
 }
 const badgeHtml = s => { const l = logoOf(s); return esc(s.t) + (l ? `<img src="${esc(l)}" alt="" onload="this.classList.add('ok')" onerror="this.remove()">` : ''); };
 
@@ -634,8 +657,8 @@ function closePanel() { panel.classList.remove('open'); }
 window.onBack = () => { if (sheet.classList.contains('open')) { closeSheet(); return true; } if (panel.classList.contains('open')) { closePanel(); return true; } return false; };
 $('openSt').addEventListener('click', openPanel);
 function renderSeg() { document.querySelectorAll('#seg button').forEach(b => b.setAttribute('aria-pressed', b.dataset.m === badgeMode)); }
-$('seg').addEventListener('click', e => { const b = e.target.closest('button'); if (!b) return; badgeMode = b.dataset.m; put('rw-badge', badgeMode); renderSeg(); draw(); renderList(); });
-$('relogo').addEventListener('click', () => { logoCache = {}; put('rw-logos', logoCache); draw(); renderList(); });
+$('seg').addEventListener('click', e => { const b = e.target.closest('button'); if (!b) return; badgeMode = b.dataset.m; put('rw-badge2', badgeMode); renderSeg(); draw(); renderList(); });
+$('relogo').addEventListener('click', () => { logoCache = {}; logoOk = {}; put('rw-logos2', logoCache); draw(); renderList(); });
 renderSeg();
 $('closeSt').addEventListener('click', closePanel);
 $('sw').addEventListener('click', e => { const b = e.target.closest('button'); if (!b) return; color = b.dataset.c; renderSw(); });
