@@ -124,8 +124,13 @@ label{display:flex;flex-direction:column;gap:6px;font-size:13px;color:#c5d2de}
 .ilay{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:24px;text-align:center;transition:opacity .45s,transform .6s}
 .ico{position:relative;width:150px;height:150px;border-radius:50%;overflow:hidden;border:3px solid var(--o)}
 .ico img{position:absolute;left:50%;top:50%;width:216px;height:216px;transform:translate(-50%,-50%)}
-.itl{margin-top:22px;font-family:Anton,Impact,sans-serif;font-size:40px;line-height:1;letter-spacing:1px;color:#fff}
-.isub{margin-top:8px;font-size:13px;font-weight:600;letter-spacing:3px;color:var(--peach)}
+:root{--gta:#0b0b0b}
+.itl{margin-top:20px;font-family:Anton,Impact,sans-serif;color:#fff;line-height:.86;text-transform:uppercase;transform:rotate(-4deg);display:flex;flex-direction:column;align-items:center}
+.itl span{display:block;-webkit-text-stroke:7px var(--gta);paint-order:stroke fill;text-shadow:4px 5px 0 var(--gta)}
+.itl .l1{font-size:46px;letter-spacing:2px}
+.itl .l2{font-size:64px;letter-spacing:1px}
+.itl .l3{font-size:52px;letter-spacing:4px;color:var(--o)}
+.isub{margin-top:18px;font-size:13px;font-weight:600;letter-spacing:3px;color:var(--peach)}
 .ibar{margin-top:26px;width:180px;height:5px;border-radius:3px;background:rgba(255,255,255,.15);overflow:hidden}
 .ibar i{display:block;height:100%;width:0;background:var(--o)}
 @media (prefers-reduced-motion:reduce){.scene{transition:none}}
@@ -136,7 +141,7 @@ label{display:flex;flex-direction:column;gap:6px;font-size:13px;color:#c5d2de}
 <div id="intro" hidden>
 <div class="ilay iload">
 <div class="ico"><img src="icon.png" alt=""></div>
-<div class="itl">WEST COAST GANG</div>
+<div class="itl" aria-label="West Coast Gang"><span class="l1">West</span><span class="l2">Coast</span><span class="l3">Gang</span></div>
 <div class="isub">LOULOU6 RADIO</div>
 <div class="ibar"><i id="ibar"></i></div>
 </div>
